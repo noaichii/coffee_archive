@@ -189,14 +189,14 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 
 <script>
 {
-/* ここを差し替える。タグ：form=かたち hab=生息地 milk=ミルク砂糖 taste=味（いくつでも） gap=ズレ imm=没入度(1ただの水分補給 2ちょっと落ち着く 3ひと息つける 4気分が変わる 5完全に浸れる) ways=没入のしかた（いくつでも）。img に写真のファイル名（例: "photos/can1.png"）を入れると、絵の代わりに写真が歩く */
+/* ここを差し替える。タグ：imm=没入度(1ただの水分補給 2ちょっと落ち着く 3ひと息つける 4気分が変わる 5完全に浸れる)。img に写真のファイル名（例: "photos/can1.png"）を入れると、絵の代わりに写真が歩く */
 const DATA=[
- {name:"微糖の缶コーヒー",form:"缶",hab:"自販機",milk:"微糖",taste:["甘い","すっきり"],gap:"予想より甘い",imm:2,ways:["作業がはかどる"],kind:"can",c1:"#2f5aa8",c2:"#e9eef8",place:"駅の自販機",date:"12/6",price:"130円",cry:"まろやかな、ちょうどいい微糖。",eco:"甘さが先に来て、苦さはあとから少しだけ。冷めると甘さが目立つ。",note:"飲めなかったころでも飲めた気がする。",img:""},
- {name:"コンビニのホット",form:"紙コップ",hab:"コンビニ",milk:"ブラック",taste:["すっきり","酸っぱい"],gap:"予想より軽い",imm:3,ways:["ひとりになれる"],kind:"cup",c1:"#ffffff",c2:"#7a5236",place:"コンビニのレジ横",date:"12/6",price:"120円",cry:"挽きたての香り。",eco:"思ったより軽い。酸味が少しある。",note:"自分で機械を押すのがちょっと楽しい。",img:""},
- {name:"ペットボトルのブラック",form:"ペットボトル",hab:"コンビニ",milk:"ブラック",taste:["苦い","水っぽい"],gap:"予想どおり",imm:1,ways:["作業がはかどる"],kind:"bottle",c1:"#1d1d1d",c2:"#c9a57a",place:"コンビニの冷蔵棚",date:"12/6",price:"150円",cry:"すっきり飲みやすい無糖。",eco:"苦い。でも水っぽい。香りはほとんどない。",note:"作業中に置いておく用。",img:""},
- {name:"紙パックのカフェオレ",form:"紙パック",hab:"スーパー",milk:"ミルク入り",taste:["甘い","こってり"],gap:"予想どおり",imm:2,ways:["なつかしい"],kind:"pack",c1:"#f2e3c9",c2:"#8a5a36",place:"スーパー",date:"12/7",price:"108円",cry:"ミルクたっぷり。",eco:"ほぼミルクと砂糖。コーヒーの味は遠くにいる。",note:"子どものころから飲めた唯一のコーヒー。",img:""},
- {name:"喫茶店の深煎り",form:"マグ・カップ",hab:"喫茶店",milk:"ブラック",taste:["苦い","香りが強い","こってり"],gap:"予想より苦い",imm:5,ways:["物思いにふける","大人になった気分","映画のワンシーンっぽい"],kind:"mug",c1:"#efe6da",c2:"#3a2417",place:"近所の喫茶店",date:"12/7",price:"500円",cry:"自家焙煎、ネルドリップ。",eco:"重くて苦いけど、あとに甘い香りが残る。カップが分厚くてあたたかい。",note:"場所ごと飲んでいる感じがする。",img:""},
- {name:"浅煎りのスタンド",form:"紙コップ",hab:"コーヒースタンド",milk:"ブラック",taste:["酸っぱい","香りが強い"],gap:"見た目と別物",imm:4,ways:["旅に出た気分","誰かと話したくなる"],kind:"cup",c1:"#f7d8cf",c2:"#c2532f",place:"浅煎りのコーヒースタンド",date:"12/7",price:"600円",cry:"ベリーのような果実感。",eco:"本当に酸っぱい。紅茶みたい。黒いのに黒くない味。",note:"見た目と中身がいちばんずれていた。",img:""}
+ {name:"微糖の缶コーヒー",imm:2,kind:"can",c1:"#2f5aa8",c2:"#e9eef8",place:"駅の自販機",date:"12/6",price:"130円",cry:"まろやかな、ちょうどいい微糖。",eco:"甘さが先に来て、苦さはあとから少しだけ。冷めると甘さが目立つ。",note:"飲めなかったころでも飲めた気がする。",img:""},
+ {name:"コンビニのホット",imm:3,kind:"cup",c1:"#ffffff",c2:"#7a5236",place:"コンビニのレジ横",date:"12/6",price:"120円",cry:"挽きたての香り。",eco:"思ったより軽い。酸味が少しある。",note:"自分で機械を押すのがちょっと楽しい。",img:""},
+ {name:"ペットボトルのブラック",imm:1,kind:"bottle",c1:"#1d1d1d",c2:"#c9a57a",place:"コンビニの冷蔵棚",date:"12/6",price:"150円",cry:"すっきり飲みやすい無糖。",eco:"苦い。でも水っぽい。香りはほとんどない。",note:"作業中に置いておく用。",img:""},
+ {name:"紙パックのカフェオレ",imm:2,kind:"pack",c1:"#f2e3c9",c2:"#8a5a36",place:"スーパー",date:"12/7",price:"108円",cry:"ミルクたっぷり。",eco:"ほぼミルクと砂糖。コーヒーの味は遠くにいる。",note:"子どものころから飲めた唯一のコーヒー。",img:""},
+ {name:"喫茶店の深煎り",imm:5,kind:"mug",c1:"#efe6da",c2:"#3a2417",place:"近所の喫茶店",date:"12/7",price:"500円",cry:"自家焙煎、ネルドリップ。",eco:"重くて苦いけど、あとに甘い香りが残る。カップが分厚くてあたたかい。",note:"場所ごと飲んでいる感じがする。",img:""},
+ {name:"浅煎りのスタンド",imm:4,kind:"cup",c1:"#f7d8cf",c2:"#c2532f",place:"浅煎りのコーヒースタンド",date:"12/7",price:"600円",cry:"ベリーのような果実感。",eco:"本当に酸っぱい。紅茶みたい。黒いのに黒くない味。",note:"見た目と中身がいちばんずれていた。",img:""}
 ];
 const KEY="yasei-coffee-found";
 let found=new Set(),openAll=false;
@@ -298,7 +298,7 @@ function show(){
   const d=DATA[cur.i];
   if(step===0)msg.textContent=`やせいの ${d.name} が あらわれた！`;
   else if(step===1)msg.textContent=`${d.name}「${d.cry}」`;
-  else{msg.innerHTML=`<dl><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>タグ</dt><dd>${esc(d.gap)}・${IMM[d.imm]}</dd><dt>ひとこと</dt><dd>${esc(d.note)}</dd></dl>`}
+  else{msg.innerHTML=`<dl><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>没入度</dt><dd>${IMM[d.imm]}</dd><dt>ひとこと</dt><dd>${esc(d.note)}</dd></dl>`}
   nextB.innerHTML=step<2?'つぎへ <span class="tri">▼</span>':(found.has(cur.i)?"とじる":"図鑑にきろく");
 }
 function close(){talkEl.classList.remove("on");stage.classList.remove("on");if(cur){cur.stop=false;cur.el.focus({preventScroll:true})}cur=null}
@@ -311,7 +311,7 @@ document.getElementById("bye").addEventListener("click",close);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur)close()});
 const grid=document.getElementById("grid"),allB=document.getElementById("all");
 const IMM=["","ただの水分補給","ちょっと落ち着く","ひと息つける","気分が変わる","完全に浸れる"];
-const AX=[["form","かたち"],["hab","生息地"],["milk","ミルク砂糖"],["taste","味"],["gap","ズレ"],["ways","没入のしかた"]];
+const AX=[];
 const tagsOf=(d,k)=>[].concat(d[k]||[]);
 const meter=n=>`<span class="imm" aria-label="没入度 ${n} / 5">${[1,2,3,4,5].map(k=>`<i class="${k<=n?"on":""}"></i>`).join("")}</span>`;
 const sel={};let sortBy="no";
@@ -330,7 +330,7 @@ document.getElementById("filters").addEventListener("click",e=>{
 });
 document.getElementById("filters").addEventListener("change",e=>{if(e.target.id==="sort"){sortBy=e.target.value;render(true)}});
 const match=d=>Object.entries(sel).every(([k,set])=>k==="imm"?set.has(String(d.imm)):tagsOf(d,k).some(v=>set.has(v)));
-const tagHtml=d=>`<div class="tags">${["form","hab","milk","taste","ways"].flatMap(k=>tagsOf(d,k)).map(v=>`<span class="tag">${esc(v)}</span>`).join("")}<span class="tag gap">${esc(d.gap)}</span><span class="tag imm-t">${IMM[d.imm]}</span></div>`;
+const tagHtml=d=>`<div class="tags"><span class="tag imm-t">${IMM[d.imm]}</span></div>`;
 function render(keep){
   const filtering=Object.keys(sel).length>0;
   let list=DATA.map((d,i)=>({d,i})).filter(({d,i})=>!filtering||((openAll||found.has(i))&&match(d)));
