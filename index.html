@@ -115,6 +115,22 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 </div>
 
 <style>
+.filters{display:grid;gap:10px;margin:0 0 22px;padding:14px 16px;border:2px solid var(--line);border-radius:18px;background:var(--card)}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.frow b{font-size:14px;min-width:6.5em;color:var(--sub);font-weight:700}
+.chip{min-height:36px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--line);font-size:14px;font-weight:500;background:var(--bg)}
+.chip[aria-pressed=true]{background:var(--brown);border-color:var(--brown);color:#fff}
+.ftools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.ftools select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:0 10px}
+.clear{min-height:36px;font-size:14px;padding:4px 12px}
+.tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{font-size:13px;border-radius:99px;padding:1px 9px;background:light-dark(#f1e9df,#2b3042);color:var(--ink)}
+.tag.gap{background:var(--red);color:#fff}
+.imm{display:inline-flex;gap:3px;vertical-align:middle}
+.imm i{width:14px;height:14px;border-radius:4px;background:var(--line)}
+.imm i.on{background:var(--brown)}
+.talk .imm i{background:#555}.talk .imm i.on{background:#f6c9a6}
+.empty{color:var(--sub);padding:20px 0}
 .zk-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
 .zk-head p{margin:6px 0 0;color:var(--sub)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
@@ -136,6 +152,8 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
       <div><h2>図鑑</h2><p>コーヒーが、ある日とつぜん飲めるようになったのはなぜか。フィールドで話しかけたコーヒーがここに記録されます。</p></div>
       <button id="all">図鑑をぜんぶひらく</button>
     </div>
+    <div class="filters" id="filters"></div>
+    <p class="empty" id="empty" hidden>この組み合わせのコーヒーは、まだ見つかっていません。</p>
     <div class="grid" id="grid"></div>
   </div>
 </section>
@@ -170,14 +188,14 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 
 <script>
 {
-/* ここを差し替える。img に写真のファイル名（例: "photos/can1.png"）を入れると、絵の代わりに写真が歩く */
+/* ここを差し替える。タグ：form=かたち hab=生息地 milk=ミルク砂糖 taste=味（いくつでも） gap=ズレ imm=没入度(1〜5) ways=没入のしかた（いくつでも）。img に写真のファイル名（例: "photos/can1.png"）を入れると、絵の代わりに写真が歩く */
 const DATA=[
- {name:"微糖の缶コーヒー",kind:"can",c1:"#2f5aa8",c2:"#e9eef8",place:"駅の自販機",date:"12/6",price:"130円",cry:"まろやかな、ちょうどいい微糖。",eco:"甘さが先に来て、苦さはあとから少しだけ。冷めると甘さが目立つ。",note:"飲めなかったころでも飲めた気がする。",img:""},
- {name:"コンビニのホット",kind:"cup",c1:"#ffffff",c2:"#7a5236",place:"コンビニのレジ横",date:"12/6",price:"120円",cry:"挽きたての香り。",eco:"思ったより軽い。酸味が少しある。",note:"自分で機械を押すのがちょっと楽しい。",img:""},
- {name:"ペットボトルのブラック",kind:"bottle",c1:"#1d1d1d",c2:"#c9a57a",place:"コンビニの冷蔵棚",date:"12/6",price:"150円",cry:"すっきり飲みやすい無糖。",eco:"苦い。でも水っぽい。香りはほとんどない。",note:"作業中に置いておく用。",img:""},
- {name:"紙パックのカフェオレ",kind:"pack",c1:"#f2e3c9",c2:"#8a5a36",place:"スーパー",date:"12/7",price:"108円",cry:"ミルクたっぷり。",eco:"ほぼミルクと砂糖。コーヒーの味は遠くにいる。",note:"子どものころから飲めた唯一のコーヒー。",img:""},
- {name:"喫茶店の深煎り",kind:"mug",c1:"#efe6da",c2:"#3a2417",place:"近所の喫茶店",date:"12/7",price:"500円",cry:"自家焙煎、ネルドリップ。",eco:"重くて苦いけど、あとに甘い香りが残る。カップが分厚くてあたたかい。",note:"場所ごと飲んでいる感じがする。",img:""},
- {name:"浅煎りのスタンド",kind:"cup",c1:"#f7d8cf",c2:"#c2532f",place:"浅煎りのコーヒースタンド",date:"12/7",price:"600円",cry:"ベリーのような果実感。",eco:"本当に酸っぱい。紅茶みたい。黒いのに黒くない味。",note:"見た目と中身がいちばんずれていた。",img:""}
+ {name:"微糖の缶コーヒー",form:"缶",hab:"自販機",milk:"微糖",taste:["甘い","すっきり"],gap:"予想より甘い",imm:2,ways:["作業がはかどる"],kind:"can",c1:"#2f5aa8",c2:"#e9eef8",place:"駅の自販機",date:"12/6",price:"130円",cry:"まろやかな、ちょうどいい微糖。",eco:"甘さが先に来て、苦さはあとから少しだけ。冷めると甘さが目立つ。",note:"飲めなかったころでも飲めた気がする。",img:""},
+ {name:"コンビニのホット",form:"紙コップ",hab:"コンビニ",milk:"ブラック",taste:["すっきり","酸っぱい"],gap:"予想より軽い",imm:3,ways:["ひとりになれる"],kind:"cup",c1:"#ffffff",c2:"#7a5236",place:"コンビニのレジ横",date:"12/6",price:"120円",cry:"挽きたての香り。",eco:"思ったより軽い。酸味が少しある。",note:"自分で機械を押すのがちょっと楽しい。",img:""},
+ {name:"ペットボトルのブラック",form:"ペットボトル",hab:"コンビニ",milk:"ブラック",taste:["苦い","水っぽい"],gap:"予想どおり",imm:1,ways:["作業がはかどる"],kind:"bottle",c1:"#1d1d1d",c2:"#c9a57a",place:"コンビニの冷蔵棚",date:"12/6",price:"150円",cry:"すっきり飲みやすい無糖。",eco:"苦い。でも水っぽい。香りはほとんどない。",note:"作業中に置いておく用。",img:""},
+ {name:"紙パックのカフェオレ",form:"紙パック",hab:"スーパー",milk:"ミルク入り",taste:["甘い","こってり"],gap:"予想どおり",imm:2,ways:["なつかしい"],kind:"pack",c1:"#f2e3c9",c2:"#8a5a36",place:"スーパー",date:"12/7",price:"108円",cry:"ミルクたっぷり。",eco:"ほぼミルクと砂糖。コーヒーの味は遠くにいる。",note:"子どものころから飲めた唯一のコーヒー。",img:""},
+ {name:"喫茶店の深煎り",form:"マグ・カップ",hab:"喫茶店",milk:"ブラック",taste:["苦い","香りが強い","こってり"],gap:"予想より苦い",imm:5,ways:["物思いにふける","大人になった気分","映画のワンシーンっぽい"],kind:"mug",c1:"#efe6da",c2:"#3a2417",place:"近所の喫茶店",date:"12/7",price:"500円",cry:"自家焙煎、ネルドリップ。",eco:"重くて苦いけど、あとに甘い香りが残る。カップが分厚くてあたたかい。",note:"場所ごと飲んでいる感じがする。",img:""},
+ {name:"浅煎りのスタンド",form:"紙コップ",hab:"コーヒースタンド",milk:"ブラック",taste:["酸っぱい","香りが強い"],gap:"見た目と別物",imm:4,ways:["旅に出た気分","誰かと話したくなる"],kind:"cup",c1:"#f7d8cf",c2:"#c2532f",place:"浅煎りのコーヒースタンド",date:"12/7",price:"600円",cry:"ベリーのような果実感。",eco:"本当に酸っぱい。紅茶みたい。黒いのに黒くない味。",note:"見た目と中身がいちばんずれていた。",img:""}
 ];
 const KEY="yasei-coffee-found";
 let found=new Set(),openAll=false;
@@ -279,7 +297,7 @@ function show(){
   const d=DATA[cur.i];
   if(step===0)msg.textContent=`やせいの ${d.name} が あらわれた！`;
   else if(step===1)msg.textContent=`${d.name}「${d.cry}」`;
-  else{msg.innerHTML=`<dl><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>ひとこと</dt><dd>${esc(d.note)}</dd></dl>`}
+  else{msg.innerHTML=`<dl><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>ズレ</dt><dd>${esc(d.gap)}</dd><dt>没入度</dt><dd>${meter(d.imm)}</dd><dt>ひとこと</dt><dd>${esc(d.note)}</dd></dl>`}
   nextB.innerHTML=step<2?'つぎへ <span class="tri">▼</span>':(found.has(cur.i)?"とじる":"図鑑にきろく");
 }
 function close(){talkEl.classList.remove("on");stage.classList.remove("on");if(cur){cur.stop=false;cur.el.focus({preventScroll:true})}cur=null}
@@ -291,9 +309,34 @@ nextB.addEventListener("click",()=>{
 document.getElementById("bye").addEventListener("click",close);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur)close()});
 const grid=document.getElementById("grid"),allB=document.getElementById("all");
-function render(){
-  grid.innerHTML=DATA.map((d,i)=>{const s=openAll||found.has(i);const no=String(i+1).padStart(3,"0");
-    return `<article class="card ${s?"":"no"}"><div class="pic">${pic(d)}</div><span class="no-n dot">No.${no}</span><h3>${s?esc(d.name):"？？？"}</h3>${s?`<dl><dt>鳴き声</dt><dd class="cry">「${esc(d.cry)}」</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>捕獲</dt><dd>${esc(d.date)}・<span class="price">${esc(d.price)}</span></dd><dt>ひとこと</dt><dd>${esc(d.note)}</dd></dl>`:`<dl><dt>生息地</dt><dd>まだ話しかけていない</dd></dl>`}</article>`}).join("");
+const AX=[["form","かたち"],["hab","生息地"],["milk","ミルク砂糖"],["taste","味"],["gap","ズレ"],["ways","没入のしかた"]];
+const tagsOf=(d,k)=>[].concat(d[k]||[]);
+const meter=n=>`<span class="imm" aria-label="没入度 ${n} / 5">${[1,2,3,4,5].map(k=>`<i class="${k<=n?"on":""}"></i>`).join("")}</span>`;
+const sel={};let sortBy="no";
+function buildFilters(){
+  const f=document.getElementById("filters");
+  f.innerHTML=AX.map(([k,l])=>{const vals=[...new Set(DATA.flatMap(d=>tagsOf(d,k)))];
+    return `<div class="frow"><b>${l}</b>${vals.map(v=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!(sel[k]&&sel[k].has(v))}">${esc(v)}</button>`).join("")}</div>`}).join("")
+   +`<div class="frow"><b>没入度</b>${[1,2,3,4,5].map(n=>`<button class="chip" data-k="imm" data-v="${n}" aria-pressed="${!!(sel.imm&&sel.imm.has(String(n)))}">${"★".repeat(n)}</button>`).join("")}</div>
+   <div class="ftools"><label>ならべかた <select id="sort"><option value="no">番号順</option><option value="imm">没入度が高い順</option><option value="imm-">没入度が低い順</option></select></label><button class="clear" id="clr">しぼりこみを解除</button></div>`;
+  document.getElementById("sort").value=sortBy;
+}
+document.getElementById("filters").addEventListener("click",e=>{
+  const c=e.target.closest(".chip");
+  if(c){const k=c.dataset.k,v=c.dataset.v;(sel[k]=sel[k]||new Set());sel[k].has(v)?sel[k].delete(v):sel[k].add(v);if(!sel[k].size)delete sel[k];c.setAttribute("aria-pressed",String(!!(sel[k]&&sel[k].has(v))));render(true);return}
+  if(e.target.id==="clr"){for(const k in sel)delete sel[k];buildFilters();render(true)}
+});
+document.getElementById("filters").addEventListener("change",e=>{if(e.target.id==="sort"){sortBy=e.target.value;render(true)}});
+const match=d=>Object.entries(sel).every(([k,set])=>k==="imm"?set.has(String(d.imm)):tagsOf(d,k).some(v=>set.has(v)));
+const tagHtml=d=>`<div class="tags">${["form","hab","milk","taste","ways"].flatMap(k=>tagsOf(d,k)).map(v=>`<span class="tag">${esc(v)}</span>`).join("")}<span class="tag gap">${esc(d.gap)}</span></div>`;
+function render(keep){
+  const filtering=Object.keys(sel).length>0;
+  let list=DATA.map((d,i)=>({d,i})).filter(({d,i})=>!filtering||((openAll||found.has(i))&&match(d)));
+  if(sortBy!=="no")list.sort((a,b)=>sortBy==="imm"?b.d.imm-a.d.imm:a.d.imm-b.d.imm);
+  grid.innerHTML=list.map(({d,i})=>{const s=openAll||found.has(i);const no=String(i+1).padStart(3,"0");
+    return `<article class="card ${s?"":"no"}"><div class="pic">${pic(d)}</div><span class="no-n dot">No.${no}</span><h3>${s?esc(d.name):"？？？"}</h3>${s?`<dl><dt>没入度</dt><dd>${meter(d.imm)}</dd><dt>鳴き声</dt><dd class="cry">「${esc(d.cry)}」</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>捕獲</dt><dd>${esc(d.date)}・<span class="price">${esc(d.price)}</span></dd><dt>ひとこと</dt><dd>${esc(d.note)}</dd></dl>${tagHtml(d)}`:`<dl><dt>生息地</dt><dd>まだ話しかけていない</dd></dl>`}</article>`}).join("");
+  document.getElementById("empty").hidden=list.length>0;
+  if(!keep)buildFilters();
   document.getElementById("count").textContent=`${found.size}/${DATA.length}`;
   const done=found.size===DATA.length||openAll;
   document.getElementById("lock").hidden=done;document.getElementById("ansBody").hidden=!done;
