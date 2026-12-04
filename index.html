@@ -189,7 +189,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 
 <script>
 {
-/* ここを差し替える。タグ：form=かたち hab=生息地 milk=ミルク砂糖 taste=味（いくつでも） gap=ズレ imm=没入度(1〜5) ways=没入のしかた（いくつでも）。img に写真のファイル名（例: "photos/can1.png"）を入れると、絵の代わりに写真が歩く */
+/* ここを差し替える。タグ：form=かたち hab=生息地 milk=ミルク砂糖 taste=味（いくつでも） gap=ズレ imm=没入度(1ただの水分補給 2ちょっと落ち着く 3ひと息つける 4気分が変わる 5完全に浸れる) ways=没入のしかた（いくつでも）。img に写真のファイル名（例: "photos/can1.png"）を入れると、絵の代わりに写真が歩く */
 const DATA=[
  {name:"微糖の缶コーヒー",form:"缶",hab:"自販機",milk:"微糖",taste:["甘い","すっきり"],gap:"予想より甘い",imm:2,ways:["作業がはかどる"],kind:"can",c1:"#2f5aa8",c2:"#e9eef8",place:"駅の自販機",date:"12/6",price:"130円",cry:"まろやかな、ちょうどいい微糖。",eco:"甘さが先に来て、苦さはあとから少しだけ。冷めると甘さが目立つ。",note:"飲めなかったころでも飲めた気がする。",img:""},
  {name:"コンビニのホット",form:"紙コップ",hab:"コンビニ",milk:"ブラック",taste:["すっきり","酸っぱい"],gap:"予想より軽い",imm:3,ways:["ひとりになれる"],kind:"cup",c1:"#ffffff",c2:"#7a5236",place:"コンビニのレジ横",date:"12/6",price:"120円",cry:"挽きたての香り。",eco:"思ったより軽い。酸味が少しある。",note:"自分で機械を押すのがちょっと楽しい。",img:""},
@@ -298,7 +298,7 @@ function show(){
   const d=DATA[cur.i];
   if(step===0)msg.textContent=`やせいの ${d.name} が あらわれた！`;
   else if(step===1)msg.textContent=`${d.name}「${d.cry}」`;
-  else{msg.innerHTML=`<dl><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>タグ</dt><dd>${esc(d.gap)}・没入度${"★".repeat(d.imm)}</dd><dt>ひとこと</dt><dd>${esc(d.note)}</dd></dl>`}
+  else{msg.innerHTML=`<dl><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>タグ</dt><dd>${esc(d.gap)}・${IMM[d.imm]}</dd><dt>ひとこと</dt><dd>${esc(d.note)}</dd></dl>`}
   nextB.innerHTML=step<2?'つぎへ <span class="tri">▼</span>':(found.has(cur.i)?"とじる":"図鑑にきろく");
 }
 function close(){talkEl.classList.remove("on");stage.classList.remove("on");if(cur){cur.stop=false;cur.el.focus({preventScroll:true})}cur=null}
@@ -310,6 +310,7 @@ nextB.addEventListener("click",()=>{
 document.getElementById("bye").addEventListener("click",close);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur)close()});
 const grid=document.getElementById("grid"),allB=document.getElementById("all");
+const IMM=["","ただの水分補給","ちょっと落ち着く","ひと息つける","気分が変わる","完全に浸れる"];
 const AX=[["form","かたち"],["hab","生息地"],["milk","ミルク砂糖"],["taste","味"],["gap","ズレ"],["ways","没入のしかた"]];
 const tagsOf=(d,k)=>[].concat(d[k]||[]);
 const meter=n=>`<span class="imm" aria-label="没入度 ${n} / 5">${[1,2,3,4,5].map(k=>`<i class="${k<=n?"on":""}"></i>`).join("")}</span>`;
@@ -318,7 +319,7 @@ function buildFilters(){
   const f=document.getElementById("filters");
   f.innerHTML=AX.map(([k,l])=>{const vals=[...new Set(DATA.flatMap(d=>tagsOf(d,k)))];
     return `<div class="frow"><b>${l}</b>${vals.map(v=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!(sel[k]&&sel[k].has(v))}">${esc(v)}</button>`).join("")}</div>`}).join("")
-   +`<div class="frow"><b>没入度</b>${[1,2,3,4,5].map(n=>`<button class="chip" data-k="imm" data-v="${n}" aria-pressed="${!!(sel.imm&&sel.imm.has(String(n)))}">没入度${"★".repeat(n)}</button>`).join("")}</div>
+   +`<div class="frow"><b>没入度</b>${[1,2,3,4,5].map(n=>`<button class="chip" data-k="imm" data-v="${n}" aria-pressed="${!!(sel.imm&&sel.imm.has(String(n)))}">${IMM[n]}</button>`).join("")}</div>
    <div class="ftools"><label>ならべかた <select id="sort"><option value="no">番号順</option><option value="imm">没入度が高い順</option><option value="imm-">没入度が低い順</option></select></label><button class="clear" id="clr">しぼりこみを解除</button></div>`;
   document.getElementById("sort").value=sortBy;
 }
@@ -329,7 +330,7 @@ document.getElementById("filters").addEventListener("click",e=>{
 });
 document.getElementById("filters").addEventListener("change",e=>{if(e.target.id==="sort"){sortBy=e.target.value;render(true)}});
 const match=d=>Object.entries(sel).every(([k,set])=>k==="imm"?set.has(String(d.imm)):tagsOf(d,k).some(v=>set.has(v)));
-const tagHtml=d=>`<div class="tags">${["form","hab","milk","taste","ways"].flatMap(k=>tagsOf(d,k)).map(v=>`<span class="tag">${esc(v)}</span>`).join("")}<span class="tag gap">${esc(d.gap)}</span><span class="tag imm-t">没入度${"★".repeat(d.imm)}</span></div>`;
+const tagHtml=d=>`<div class="tags">${["form","hab","milk","taste","ways"].flatMap(k=>tagsOf(d,k)).map(v=>`<span class="tag">${esc(v)}</span>`).join("")}<span class="tag gap">${esc(d.gap)}</span><span class="tag imm-t">${IMM[d.imm]}</span></div>`;
 function render(keep){
   const filtering=Object.keys(sel).length>0;
   let list=DATA.map((d,i)=>({d,i})).filter(({d,i})=>!filtering||((openAll||found.has(i))&&match(d)));
