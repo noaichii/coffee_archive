@@ -125,6 +125,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .clear{min-height:36px;font-size:14px;padding:4px 12px}
 .tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .tag{font-size:13px;border-radius:99px;padding:1px 9px;background:light-dark(#f1e9df,#2b3042);color:var(--ink)}
+.tag.imm-t{background:var(--brown);color:#fff}
 .tag.gap{background:var(--red);color:#fff}
 .imm{display:inline-flex;gap:3px;vertical-align:middle}
 .imm i{width:14px;height:14px;border-radius:4px;background:var(--line)}
@@ -297,7 +298,7 @@ function show(){
   const d=DATA[cur.i];
   if(step===0)msg.textContent=`やせいの ${d.name} が あらわれた！`;
   else if(step===1)msg.textContent=`${d.name}「${d.cry}」`;
-  else{msg.innerHTML=`<dl><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>ズレ</dt><dd>${esc(d.gap)}</dd><dt>没入度</dt><dd>${meter(d.imm)}</dd><dt>ひとこと</dt><dd>${esc(d.note)}</dd></dl>`}
+  else{msg.innerHTML=`<dl><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>タグ</dt><dd>${esc(d.gap)}・没入度${"★".repeat(d.imm)}</dd><dt>ひとこと</dt><dd>${esc(d.note)}</dd></dl>`}
   nextB.innerHTML=step<2?'つぎへ <span class="tri">▼</span>':(found.has(cur.i)?"とじる":"図鑑にきろく");
 }
 function close(){talkEl.classList.remove("on");stage.classList.remove("on");if(cur){cur.stop=false;cur.el.focus({preventScroll:true})}cur=null}
@@ -317,7 +318,7 @@ function buildFilters(){
   const f=document.getElementById("filters");
   f.innerHTML=AX.map(([k,l])=>{const vals=[...new Set(DATA.flatMap(d=>tagsOf(d,k)))];
     return `<div class="frow"><b>${l}</b>${vals.map(v=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!(sel[k]&&sel[k].has(v))}">${esc(v)}</button>`).join("")}</div>`}).join("")
-   +`<div class="frow"><b>没入度</b>${[1,2,3,4,5].map(n=>`<button class="chip" data-k="imm" data-v="${n}" aria-pressed="${!!(sel.imm&&sel.imm.has(String(n)))}">${"★".repeat(n)}</button>`).join("")}</div>
+   +`<div class="frow"><b>没入度</b>${[1,2,3,4,5].map(n=>`<button class="chip" data-k="imm" data-v="${n}" aria-pressed="${!!(sel.imm&&sel.imm.has(String(n)))}">没入度${"★".repeat(n)}</button>`).join("")}</div>
    <div class="ftools"><label>ならべかた <select id="sort"><option value="no">番号順</option><option value="imm">没入度が高い順</option><option value="imm-">没入度が低い順</option></select></label><button class="clear" id="clr">しぼりこみを解除</button></div>`;
   document.getElementById("sort").value=sortBy;
 }
@@ -328,13 +329,13 @@ document.getElementById("filters").addEventListener("click",e=>{
 });
 document.getElementById("filters").addEventListener("change",e=>{if(e.target.id==="sort"){sortBy=e.target.value;render(true)}});
 const match=d=>Object.entries(sel).every(([k,set])=>k==="imm"?set.has(String(d.imm)):tagsOf(d,k).some(v=>set.has(v)));
-const tagHtml=d=>`<div class="tags">${["form","hab","milk","taste","ways"].flatMap(k=>tagsOf(d,k)).map(v=>`<span class="tag">${esc(v)}</span>`).join("")}<span class="tag gap">${esc(d.gap)}</span></div>`;
+const tagHtml=d=>`<div class="tags">${["form","hab","milk","taste","ways"].flatMap(k=>tagsOf(d,k)).map(v=>`<span class="tag">${esc(v)}</span>`).join("")}<span class="tag gap">${esc(d.gap)}</span><span class="tag imm-t">没入度${"★".repeat(d.imm)}</span></div>`;
 function render(keep){
   const filtering=Object.keys(sel).length>0;
   let list=DATA.map((d,i)=>({d,i})).filter(({d,i})=>!filtering||((openAll||found.has(i))&&match(d)));
   if(sortBy!=="no")list.sort((a,b)=>sortBy==="imm"?b.d.imm-a.d.imm:a.d.imm-b.d.imm);
   grid.innerHTML=list.map(({d,i})=>{const s=openAll||found.has(i);const no=String(i+1).padStart(3,"0");
-    return `<article class="card ${s?"":"no"}"><div class="pic">${pic(d)}</div><span class="no-n dot">No.${no}</span><h3>${s?esc(d.name):"？？？"}</h3>${s?`<dl><dt>没入度</dt><dd>${meter(d.imm)}</dd><dt>鳴き声</dt><dd class="cry">「${esc(d.cry)}」</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>捕獲</dt><dd>${esc(d.date)}・<span class="price">${esc(d.price)}</span></dd><dt>ひとこと</dt><dd>${esc(d.note)}</dd></dl>${tagHtml(d)}`:`<dl><dt>生息地</dt><dd>まだ話しかけていない</dd></dl>`}</article>`}).join("");
+    return `<article class="card ${s?"":"no"}"><div class="pic">${pic(d)}</div><span class="no-n dot">No.${no}</span><h3>${s?esc(d.name):"？？？"}</h3>${s?`<dl><dt>鳴き声</dt><dd class="cry">「${esc(d.cry)}」</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>捕獲</dt><dd>${esc(d.date)}・<span class="price">${esc(d.price)}</span></dd><dt>ひとこと</dt><dd>${esc(d.note)}</dd></dl>${tagHtml(d)}`:`<dl><dt>生息地</dt><dd>まだ話しかけていない</dd></dl>`}</article>`}).join("");
   document.getElementById("empty").hidden=list.length>0;
   if(!keep)buildFilters();
   document.getElementById("count").textContent=`${found.size}/${DATA.length}`;
