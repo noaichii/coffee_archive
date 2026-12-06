@@ -42,7 +42,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 </style>
 <header class="top">
   <div class="in">
-    <h1>野生のコーヒー図鑑<small>いまは仮のデータです。日月に飲んだコーヒーに差し替えます。</small></h1>
+    <h1>野生のコーヒー図鑑<small>原っぱで見つけて、話しかけて、図鑑に記録しよう。</small></h1>
     <nav class="tabs" role="tablist" aria-label="ページ切りかえ">
       <button class="tab" role="tab" id="t-field" aria-controls="field" aria-selected="true">フィールド</button>
       <button class="tab" role="tab" id="t-zukan" aria-controls="pz" aria-selected="false">図鑑<span class="n" id="count">0/0</span></button>
@@ -191,14 +191,8 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 {
 /* ここを差し替える。タグ：imm=没入度(1ただの水分補給 2ちょっと落ち着く 3ひと息つける 4気分が変わる 5完全に浸れる)。img に写真のファイル名（例: "photos/can1.png"）を入れると、絵の代わりに写真が歩く */
 const DATA=[
- {name:"微糖の缶コーヒー",imm:2,kind:"can",c1:"#2f5aa8",c2:"#e9eef8",place:"駅の自販機",date:"12/6",price:"130円",cry:"まろやかな、ちょうどいい微糖。",eco:"甘さが先に来て、苦さはあとから少しだけ。冷めると甘さが目立つ。",note:"飲めなかったころでも飲めた気がする。",img:""},
- {name:"コンビニのホット",imm:3,kind:"cup",c1:"#ffffff",c2:"#7a5236",place:"コンビニのレジ横",date:"12/6",price:"120円",cry:"挽きたての香り。",eco:"思ったより軽い。酸味が少しある。",note:"自分で機械を押すのがちょっと楽しい。",img:""},
- {name:"ペットボトルのブラック",imm:1,kind:"bottle",c1:"#1d1d1d",c2:"#c9a57a",place:"コンビニの冷蔵棚",date:"12/6",price:"150円",cry:"すっきり飲みやすい無糖。",eco:"苦い。でも水っぽい。香りはほとんどない。",note:"作業中に置いておく用。",img:""},
- {name:"紙パックのカフェオレ",imm:2,kind:"pack",c1:"#f2e3c9",c2:"#8a5a36",place:"スーパー",date:"12/7",price:"108円",cry:"ミルクたっぷり。",eco:"ほぼミルクと砂糖。コーヒーの味は遠くにいる。",note:"子どものころから飲めた唯一のコーヒー。",img:""},
- {name:"喫茶店の深煎り",imm:5,kind:"mug",c1:"#efe6da",c2:"#3a2417",place:"近所の喫茶店",date:"12/7",price:"500円",cry:"自家焙煎、ネルドリップ。",eco:"重くて苦いけど、あとに甘い香りが残る。カップが分厚くてあたたかい。",note:"場所ごと飲んでいる感じがする。",img:""},
- {name:"浅煎りのスタンド",imm:4,kind:"cup",c1:"#f7d8cf",c2:"#c2532f",place:"浅煎りのコーヒースタンド",date:"12/7",price:"600円",cry:"ベリーのような果実感。",eco:"本当に酸っぱい。紅茶みたい。黒いのに黒くない味。",note:"見た目と中身がいちばんずれていた。",img:""}
 ];
-const KEY="yasei-coffee-found";
+const KEY="yasei-coffee-found-v2";
 let found=new Set(),openAll=false;
 try{found=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...found]))}catch(e){}};
@@ -340,7 +334,7 @@ function render(keep){
   document.getElementById("empty").hidden=list.length>0;
   if(!keep)buildFilters();
   document.getElementById("count").textContent=`${found.size}/${DATA.length}`;
-  const done=found.size===DATA.length||openAll;
+  const done=DATA.length>0&&(found.size===DATA.length||openAll);
   document.getElementById("lock").hidden=done;document.getElementById("ansBody").hidden=!done;
   allB.textContent=openAll?"見つけたぶんだけ表示":"図鑑をぜんぶひらく";
 }
