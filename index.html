@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>野生のコーヒー図鑑</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="description" content="コーヒーが、急に飲めるようになったのはなぜか。飲むたびに記録したコーヒーが「野生のコーヒー」として暮らす、ゲーム仕様のアーカイブ。">
+<meta property="og:title" content="野生のコーヒー図鑑">
+<meta property="og:description" content="コーヒーが、急に飲めるようになったのはなぜか。飲むたびに記録したコーヒーが「野生のコーヒー」として暮らす、ゲーム仕様のアーカイブ。">
+<meta property="og:image" content="https://noaichii.github.io/coffee_archive/thumb.png">
+<meta property="og:url" content="https://noaichii.github.io/coffee_archive/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -33,8 +41,8 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .top .in{display:flex;align-items:end;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
 .top h1{font-size:clamp(26px,3.6vw,36px);padding-bottom:12px}
 .top h1 small{display:block;font-size:13px;font-weight:500;color:var(--sub);margin-top:4px}
-.tabs{display:flex;gap:6px}
-.tab{border-radius:14px 14px 0 0;border-bottom:0;min-width:110px;background:var(--sky);font-family:"DotGothic16",monospace;font-size:17px}
+.tabs{display:flex;gap:6px;overflow-x:auto}
+.tab{flex:none;border-radius:14px 14px 0 0;border-bottom:0;min-width:96px;background:var(--sky);font-family:"DotGothic16",monospace;font-size:17px}
 .tab[aria-selected=true]{background:var(--bg);position:relative;top:2px;padding-bottom:12px}
 .tab .n{font-size:13px;margin-left:6px;opacity:.75}
 .top{border-bottom:2px solid var(--ink)}
@@ -46,6 +54,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
     <nav class="tabs" role="tablist" aria-label="ページ切りかえ">
       <button class="tab" role="tab" id="t-field" aria-controls="field" aria-selected="true">フィールド</button>
       <button class="tab" role="tab" id="t-zukan" aria-controls="pz" aria-selected="false">図鑑<span class="n" id="count">0/0</span></button>
+      <button class="tab" role="tab" id="t-kiroku" aria-controls="pk" aria-selected="false">きろく</button>
     </nav>
   </div>
 </header>
@@ -111,6 +120,12 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .mini .v{position:absolute;border:2px solid var(--red);border-radius:3px}
 .mini .p{position:absolute;width:7px;height:7px;margin:-3px;border-radius:50%;background:#5a3a26}
 .mini .lab{position:absolute;left:6px;top:2px;font-size:12px;color:#15110e}
+.tint{position:absolute;inset:0;pointer-events:none;z-index:4000;transition:background 1s}
+.glow{position:absolute;pointer-events:none;z-index:4001;border-radius:50%;background:radial-gradient(#ffd98acc,#ffd98a00 70%);opacity:0;transition:opacity 1s}
+.field[data-tod=night] .glow{opacity:1}.field[data-tod=evening] .glow{opacity:.45}
+.tod{position:absolute;right:12px;top:12px;z-index:5;background:#fffd;color:#15110e;border-radius:10px;padding:2px 10px;font-size:14px}
+.snd{width:auto!important;padding:0 12px!important}
+.snd[aria-pressed=true]{background:var(--red)!important;color:#fff!important}
 .zoom{position:absolute;right:12px;bottom:130px;display:flex;flex-direction:column;gap:6px;z-index:5}
 .zoom button{width:44px;padding:0;background:#fffe;color:#15110e;border-color:#15110e}
 .kun{position:absolute;left:0;top:0;width:78px;height:104px;padding:0;border:0;background:none;min-height:0;border-radius:16px;will-change:transform}
@@ -150,7 +165,8 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
       <div class="btns"><button class="go dot" id="go">さがしにいく</button><button class="dot" id="toZ">図鑑だけ見る</button></div>
     </div>
   </div>
-  <div class="zoom"><button type="button" id="home" aria-label="原っぱのまんなかにもどる" class="dot">◎</button></div>
+  <span class="tod dot" id="tod"></span>
+  <div class="zoom"><button type="button" id="snd" class="dot snd" aria-pressed="false">♪ おと</button><button type="button" id="home" aria-label="原っぱのまんなかにもどる" class="dot">◎</button></div>
   <div class="mini" id="mini" title="押した場所にとぶ"><span class="lab dot">ちず</span><span class="v" id="mv"></span></div>
 </section>
 
@@ -232,6 +248,16 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .ans{background:var(--brown);color:#fbf3ea}
 .ans .wrap{max-width:760px}
 .ans p{font-size:17px}
+.stats{display:grid;gap:18px;margin:18px 0 28px;padding:18px;border:2px solid #fbf3ea55;border-radius:16px}
+.stats h3{margin:0 0 8px;font-size:16px;color:#f6c9a6}
+.bign{font-family:"DotGothic16",monospace;font-size:clamp(34px,6vw,52px);line-height:1}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:4px;background:#f6c9a6;min-width:3px}
+.bar span:last-child{text-align:right;font-family:"DotGothic16",monospace}
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px}
+.stats ul{margin:0;padding-left:1.2em;font-size:15px}
+
 .lock{font-family:"DotGothic16",monospace;font-size:18px;opacity:.85}
 .note{color:var(--sub);font-size:15px}
 .note .wrap{max-width:760px}
@@ -242,6 +268,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
     <h2>なぜ急に飲めるようになったのか</h2>
     <p class="lock" id="lock">ぜんぶのコーヒーに話しかけると、ここがひらきます。</p>
     <div id="ansBody" hidden>
+      <div class="stats" id="stats"></div>
       <p>私はまだブラックを美味しく飲めるほど大人ではない。カフェオレに手を伸ばしてしまう自分がいる。コーヒーを飲みながら作業をするということ自体に意味がある。</p>
       <p>コーヒーの味だけではなく、コーヒーを飲みながら何の作業をするのか、コーヒーのパッケージがかわいいかどうかも私の中では重要なのではないか。と仮定した。</p>
       <p>そこでいろんな場所でいろんなコーヒーを飲むことで、没入度が変わってくるのではないかと思い、この調査をした。</p>
@@ -253,10 +280,35 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 <footer class="band note">
   <div class="wrap">
     <h3>制作ノート</h3>
-    <p>コンビニ、自販機、カフェ、喫茶店で買ったコーヒーを飲み比べ、パッケージのうたい文句（鳴き声）と、実際に飲んだ味（生態）を記録したアーカイブです。キャラクターが歩き回り、話しかけると情報が出てくる見せ方は、ゲーム「My Voice Zoo」の空気感を参考にしました。</p>
+    <p>「コーヒーが、急に飲めるようになったのはなぜか」という問いから始めたアーカイブです。2026年12月4日から、コーヒーを飲むたびに、その場で日時・値段・買った場所・飲んだ場所・温度・味の感想・そのときの背景をメモし、パッケージを撮影して切り抜いています。記録は今も続いていて、飲むたびにコーヒーが増えていきます。</p>
+    <p>一杯一杯を「野生のコーヒー」として、出会った場所（買ったお店や、飲んだ部屋）にかくしました。部屋の中を探して見つけると話しかけられ、そのコーヒーの鳴き声と、実際に飲んだときの味（生態）や背景が図鑑に記録されます。見つけたコーヒーは、飲んだときの背景に合わせたそれぞれの歩き方で、原っぱを散歩します。</p>
+    <p>タグは、味ではなく、飲んでいるあいだその世界に浸れたかどうかを「没入度」として、5段階の一言で付けています（ただの水分補給／ちょっと落ち着く／ひと息つける／気分が変わる／完全に浸れる）。</p>
+    <p>キャラクターが歩きまわり、話しかけると情報が出てくる見せ方は、ゲーム「My Voice Zoo」の空気感を参考にしました。</p>
   </div>
 </footer>
 </div>
+<style>
+.kr{max-width:860px;margin:0 auto}
+.kr h2{margin-bottom:6px}.kr .sub{color:var(--sub);margin:0 0 26px}
+.day{margin:0 0 30px}
+.day h3{font-family:"DotGothic16",monospace;font-size:20px;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.ent{display:grid;grid-template-columns:5.2em 72px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.ent .t{font-family:"DotGothic16",monospace;font-size:22px;line-height:1.2;white-space:nowrap}
+.ent .ph{width:72px;height:92px;background:var(--sky);border-radius:10px;display:grid;place-items:center}
+.ent .ph svg{width:60px;height:80px}
+.ent h4{margin:0;font-size:17px}
+.ent .meta{font-size:14px;color:var(--sub);margin:2px 0 6px}
+.ent p{margin:0 0 6px;font-size:15px}
+@media(max-width:600px){.ent{grid-template-columns:72px minmax(0,1fr)}.ent .t{grid-column:1/-1;font-size:18px}}
+</style>
+<div id="pk" role="tabpanel" aria-labelledby="t-kiroku" hidden>
+<section class="band"><div class="kr">
+  <h2>きろく</h2>
+  <p class="sub">飲んだ順に、その場で書いたメモをそのまま並べています。記録はこれからも増えていきます。</p>
+  <div id="klist"></div>
+</div></section>
+</div>
+
 
 <script>
 {
@@ -537,22 +589,57 @@ function render(keep){
   allB.textContent=openAll?"見つけたぶんだけ表示":"図鑑をぜんぶひらく";
 }
 allB.addEventListener("click",()=>{openAll=!openAll;render()});
-const tF=document.getElementById("t-field"),tZ=document.getElementById("t-zukan"),pz=document.getElementById("pz");
+const TABS={field:[document.getElementById("t-field"),document.getElementById("field")],zukan:[document.getElementById("t-zukan"),document.getElementById("pz")],kiroku:[document.getElementById("t-kiroku"),document.getElementById("pk")]};
 function go(name,push){
-  const z=name==="zukan";
+  if(!TABS[name])name="field";
   if(cur)close();
-  field.hidden=z;pz.hidden=!z;
-  tF.setAttribute("aria-selected",String(!z));tZ.setAttribute("aria-selected",String(z));
-  if(push)try{history.replaceState(null,"",z?"#zukan":"#field")}catch(_){}
+  for(const k in TABS){TABS[k][1].hidden=k!==name;TABS[k][0].setAttribute("aria-selected",String(k===name))}
+  if(push)try{history.replaceState(null,"","#"+name)}catch(_){}
   window.scrollTo(0,0);
 }
-tF.addEventListener("click",()=>go("field",true));
-tZ.addEventListener("click",()=>go("zukan",true));
-document.querySelector(".tabs").addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const z=tF.getAttribute("aria-selected")==="true";go(z?"zukan":"field",true);(z?tZ:tF).focus()}});
-addEventListener("hashchange",()=>go(location.hash==="#zukan"?"zukan":"field",false));
-go(location.hash==="#zukan"?"zukan":"field",false);
+const tabOrder=["field","zukan","kiroku"];
+for(const k in TABS)TABS[k][0].addEventListener("click",()=>go(k,true));
+document.querySelector(".tabs").addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const c=tabOrder.find(k=>TABS[k][0].getAttribute("aria-selected")==="true");const n=tabOrder[(tabOrder.indexOf(c)+(e.key==="ArrowRight"?1:2))%3];go(n,true);TABS[n][0].focus()}});
+addEventListener("hashchange",()=>go(location.hash.slice(1),false));
+go(location.hash.slice(1)||"field",false);
+/* ---- きろく ---- */
+const when=d=>{const m=String(d.date).match(/(\d+)\/(\d+)\s+(\d+):(\d+)/);return m?[+m[1],+m[2],+m[3],+m[4]]:[0,0,0,0]};
+function renderKiroku(){
+  const list=DATA.map((d,i)=>({d,i,w:when(d)})).sort((a,b)=>a.w[0]-b.w[0]||a.w[1]-b.w[1]||a.w[2]-b.w[2]||a.w[3]-b.w[3]);
+  const days={};list.forEach(x=>{const k=x.w[0]+"月"+x.w[1]+"日";(days[k]=days[k]||[]).push(x)});
+  document.getElementById("klist").innerHTML=Object.entries(days).map(([k,arr])=>`<div class="day"><h3>${esc(k)}</h3>${arr.map(({d,i,w})=>`<div class="ent"><div class="t">${w[2]}:${String(w[3]).padStart(2,"0")}</div><div class="ph">${pic(d)}</div><div><h4>No.${String(i+1).padStart(3,"0")} ${esc(d.name)}</h4><div class="meta">${esc(d.place)}で買って、${esc(d.where)}で飲んだ・${esc(d.temp)}・<span class="price">${esc(d.price)}</span></div><p>${esc(d.eco)}</p><p>${esc(d.bg)}</p><div class="tags"><span class="tag imm-t">${IMM[d.imm]}</span></div></div></div>`).join("")}</div>`).join("");
+}
+/* ---- 数字で見る ---- */
+function renderStats(){
+  const n=DATA.length,cnt=[0,0,0,0,0,0];DATA.forEach(d=>cnt[d.imm]++);const mx=Math.max(1,...cnt);
+  const places={};DATA.forEach(d=>places[d.place]=(places[d.place]||0)+1);
+  const top=DATA.filter(d=>d.imm>=4).map(d=>d.name),low=DATA.filter(d=>d.imm<=1).map(d=>d.name);
+  document.getElementById("stats").innerHTML=`<div><h3>記録したコーヒー</h3><div class="bign">${n}<small style="font-size:.4em"> 杯</small></div></div>
+  <div><h3>没入度</h3><div class="bars">${[5,4,3,2,1].map(k=>`<div class="bar"><span>${IMM[k]}</span><i style="width:${cnt[k]/mx*100}%"></i><span>${cnt[k]}</span></div>`).join("")}</div></div>
+  <div class="pairs"><div><h3>よく行く生息地</h3><ul>${Object.entries(places).sort((a,b)=>b[1]-a[1]).map(([p,c])=>`<li>${esc(p)}（${c}）</li>`).join("")}</ul></div>
+  <div><h3>没入度が高かった一杯</h3><ul>${top.map(t=>`<li>${esc(t)}</li>`).join("")||"<li>まだない</li>"}</ul><h3 style="margin-top:12px">ただの水分補給だった一杯</h3><ul>${low.map(t=>`<li>${esc(t)}</li>`).join("")||"<li>まだない</li>"}</ul></div></div>`;
+}
+/* ---- 時間で変わる原っぱ ---- */
+const tint=document.createElement("div");tint.className="tint";world.appendChild(tint);
+LM.forEach(L=>{const g=document.createElement("div");g.className="glow";const r=Math.max(L.w,L.h)*1.1;Object.assign(g.style,{left:(L.x-r/2)+"px",top:(L.y-L.h/2-r/2)+"px",width:r+"px",height:r+"px"});world.appendChild(g)});
+function setTime(){const h=new Date().getHours();const t=h>=5&&h<10?"morning":h>=10&&h<16?"day":h>=16&&h<19?"evening":"night";
+  field.dataset.tod=t;tint.style.background={morning:"#ffe6c033",day:"transparent",evening:"#ff8a3d40",night:"#0b1440a6"}[t];
+  document.getElementById("tod").textContent={morning:"あさ",day:"ひる",evening:"ゆうがた",night:"よる"}[t];}
+setTime();setInterval(setTime,60000);
+/* ---- おと（原っぱと部屋で変わる、小さなオルゴール） ---- */
+let actx=null,sndOn=false,beat=0,sndTimer=null;
+const SC={field:[0,2,4,7,9],room:[0,3,5,7,10]};
+const MEL={field:[0,2,4,2,5,4,2,1,0,2,4,6,7,6,4,2],room:[0,1,2,1,0,-1,0,3,2,1,0,-1,0,1,0,-1]};
+function note(f,t,len,vol){const o=actx.createOscillator(),g=actx.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+len+.05)}
+function play(){if(!sndOn)return;const inRoom=!!roomEl,k=inRoom?"room":"field",sc=SC[k],m=MEL[k],base=inRoom?220:392,step=inRoom?.42:.3,t=actx.currentTime+.05;
+  const deg=m[beat%m.length],idx=((deg%sc.length)+sc.length)%sc.length,oct=Math.floor(deg/sc.length);
+  note(base*Math.pow(2,(sc[idx]+12*oct)/12),t,step*2.2,.07);
+  if(beat%4===0)note(base/2*Math.pow(2,sc[(beat/4)%2?3:0]/12),t,step*3.5,.05);
+  beat++;sndTimer=setTimeout(play,step*1000)}
+document.getElementById("snd").addEventListener("click",e=>{const btn=e.currentTarget;try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume();sndOn=!sndOn;btn.setAttribute("aria-pressed",String(sndOn));clearTimeout(sndTimer);if(sndOn)play()}catch(_){btn.textContent="♪ でない…"}});
+document.getElementById("snd").addEventListener("pointerdown",e=>e.stopPropagation());
 const ro=new ResizeObserver(()=>{if(field.clientWidth)clampCam()});ro.observe(field);
-render();tick();
+render();renderKiroku();renderStats();tick();
 }
 </script>
 </body>
