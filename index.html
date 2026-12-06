@@ -71,12 +71,12 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .room .sp:hover{filter:brightness(1.07)}
 .room .sp.shake{animation:shake .35s}
 .room .sp:focus-visible{outline:3px solid var(--red)}
-.room .hid{position:absolute;transform:translate(-50%,-100%);z-index:1;padding:0;border:0;background:none;min-height:0;pointer-events:none}
+.room .hid{position:absolute;transform:translate(-50%,-100%);z-index:1;opacity:0;padding:0;border:0;background:none;min-height:0;pointer-events:none}
 .room .hid svg{width:100%;height:100%;display:block}
-.room .hid.pop{pointer-events:auto;cursor:pointer;z-index:3;animation:popup .6s cubic-bezier(.3,1.6,.5,1) forwards}
+.room .hid.pop{opacity:1;pointer-events:auto;cursor:pointer;z-index:3;animation:popup .6s cubic-bezier(.3,1.6,.5,1) forwards}
 .room .msg2{position:absolute;transform:translate(-50%,-100%);z-index:4;background:#fff;color:#15110e;border:2px solid #15110e;border-radius:10px;padding:2px 10px;font-size:14px;white-space:nowrap;animation:fadeout 1.6s forwards;pointer-events:none}
 @keyframes shake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
-@keyframes popup{to{transform:translate(-50%,-100%) translateY(-18%) scale(1.25)}}
+@keyframes popup{from{opacity:0;transform:translate(-50%,-100%) scale(.4)}to{opacity:1;transform:translate(-50%,-100%) translateY(-18%) scale(1.25)}}
 @keyframes fadeout{0%,70%{opacity:1}100%{opacity:0}}
 .room .rk{position:absolute;width:14%;aspect-ratio:76/100;transform:translate(-50%,-100%);padding:0;border:0;background:none;min-height:0;border-radius:12px;cursor:pointer}
 .room .rk svg{width:100%;height:100%;display:block}
@@ -363,7 +363,7 @@ function enter(L){
       if(hidEl){if(!hidEl.classList.contains("pop")){left--;label();setTimeout(()=>{hidEl.classList.add("pop");hidEl.tabIndex=0;setTimeout(()=>talk({el:hidEl,i:hidEl._i,stop:false}),550)},450)}}
       else{const m=document.createElement("div");m.className="msg2 dot";m.textContent=R.empty[Math.floor(Math.random()*R.empty.length)];Object.assign(m.style,{left:P(sp.x+sp.w/2,1000),top:P(sp.y,600)});st.appendChild(m);setTimeout(()=>m.remove(),1700)}
     });
-    if(hidEl)hidEl._i=h.i;
+    if(hidEl){hidEl._i=h.i;const rustle=()=>{if(!roomEl||!b.isConnected||hidEl.classList.contains("pop"))return;if(!opened&&!still){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}setTimeout(rustle,3500+Math.random()*4000)};setTimeout(rustle,2500+Math.random()*3000)}
     st.appendChild(b);
   });
   roomEl.querySelector(".out").addEventListener("click",leave);
