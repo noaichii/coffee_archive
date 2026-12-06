@@ -66,6 +66,18 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .room{position:absolute;inset:0;z-index:14;background:#15110e;container-type:size;animation:fadein .35s ease-out}
 .room .rst{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,166cqh);aspect-ratio:1000/600}
 .room .rst>svg{position:absolute;inset:0;width:100%;height:100%}
+.room .sp{position:absolute;padding:0;border:0;background:none;min-height:0;border-radius:6px;cursor:pointer;transition:transform .5s cubic-bezier(.3,1.4,.5,1);z-index:2}
+.room .sp svg{width:100%;height:100%;display:block;overflow:visible}
+.room .sp:hover{filter:brightness(1.07)}
+.room .sp.shake{animation:shake .35s}
+.room .sp:focus-visible{outline:3px solid var(--red)}
+.room .hid{position:absolute;transform:translate(-50%,-100%);z-index:1;padding:0;border:0;background:none;min-height:0;pointer-events:none}
+.room .hid svg{width:100%;height:100%;display:block}
+.room .hid.pop{pointer-events:auto;cursor:pointer;z-index:3;animation:popup .6s cubic-bezier(.3,1.6,.5,1) forwards}
+.room .msg2{position:absolute;transform:translate(-50%,-100%);z-index:4;background:#fff;color:#15110e;border:2px solid #15110e;border-radius:10px;padding:2px 10px;font-size:14px;white-space:nowrap;animation:fadeout 1.6s forwards;pointer-events:none}
+@keyframes shake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes popup{to{transform:translate(-50%,-100%) translateY(-18%) scale(1.25)}}
+@keyframes fadeout{0%,70%{opacity:1}100%{opacity:0}}
 .room .rk{position:absolute;width:14%;aspect-ratio:76/100;transform:translate(-50%,-100%);padding:0;border:0;background:none;min-height:0;border-radius:12px;cursor:pointer}
 .room .rk svg{width:100%;height:100%;display:block}
 .room .rk>span{display:block;width:100%;height:100%;animation:hop .55s ease-in-out infinite alternate;transform-origin:50% 100%}
@@ -117,14 +129,14 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 </style>
 <section class="field" id="field" role="tabpanel" aria-labelledby="t-field" aria-label="観察フィールド。コーヒーを押すと話しかけられます">
   <div class="world" id="world"></div>
-  <span class="hint dot" id="hint">建物をタップすると 中に入れるよ。コーヒーは 外の草むらにも すんでいる</span>
+  <span class="hint dot" id="hint">建物に入って コーヒーをさがそう。こたつの中や 棚のおくに かくれているかも</span>
   <div class="start" id="start">
     <div class="box">
       <h2>コーヒーが、急に飲めるようになったのはなぜか</h2>
       <p class="lead">インフル明けの3日間、飲んだコーヒーをその場で記録した。その一杯一杯が、買ったお店のまわりで「野生のコーヒー」として暮らしている。</p>
       <ol class="dot">
-        <li>原っぱをドラッグして歩きまわる</li>
-        <li>見つけたコーヒーに話しかける</li>
+        <li>原っぱをドラッグして歩きまわり、建物に入る</li>
+        <li>部屋の中をタップして、かくれているコーヒーをさがす</li>
         <li>パッケージの約束（鳴き声）と、飲んだ本当（生態）を図鑑に記録する</li>
       </ol>
       <div class="btns"><button class="go dot" id="go">さがしにいく</button><button class="dot" id="toZ">図鑑だけ見る</button></div>
@@ -288,12 +300,35 @@ LM.forEach(L=>{
 });
 LM.forEach(L=>{const el=document.createElement("div");el.className="lm "+(L.id==="home"?"home":"");el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-label",L.name+"に入る");el.addEventListener("click",()=>{if(!dragged)enter(L)});el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enter(L)}});Object.assign(el.style,{left:(L.x-L.w/2)+"px",top:(L.y-L.h)+"px",width:L.w+"px",height:L.h+"px",zIndex:Math.round(L.y)});el.innerHTML=building(L)+`<span class="sign dot"></span><span class="enter dot">はいる</span>`;el.querySelector(".sign").textContent=L.name;world.appendChild(el)});
 
-/* 建物の中（1000×600の部屋。SURFは、コーヒーが立つ台の高さ） */
+/* 建物の中（1000×600の部屋）。spots はかくれ場所：x,y,w,h と、ひらき方 open */
+const SPOT={
+ futon:(w,h)=>`<path d="M0 ${h}L30 0H${w-30}L${w} ${h}z" fill="#c9483b" stroke="#15110e" stroke-width="4"/>${[0,1,2,3,4,5,6].map(i=>`<circle cx="${50+i*(w-100)/6}" cy="${h*.35+(i%2)*h*.3}" r="13" fill="#f0c04a" opacity=".85"/>`).join("")}`,
+ cushion:(w,h)=>`<rect x="0" y="${h*.15}" width="${w}" height="${h*.85}" rx="${h*.3}" fill="#7b5ea7" stroke="#15110e" stroke-width="4"/><circle cx="${w/2}" cy="${h*.55}" r="6" fill="#f0c04a"/>`,
+ redcushion:(w,h)=>`<rect x="0" y="0" width="${w}" height="${h}" rx="26" fill="#a82a2a" stroke="#15110e" stroke-width="4"/><path d="M${w*.2} ${h*.3}h${w*.6}M${w*.2} ${h*.6}h${w*.6}" stroke="#7d1b1b" stroke-width="4"/>`,
+ drawer:(w,h)=>`<rect width="${w}" height="${h}" fill="#b98a5a" stroke="#15110e" stroke-width="5"/>${[0,1,2].map(i=>`<rect x="10" y="${10+i*(h-20)/3}" width="${w-20}" height="${(h-20)/3-8}" fill="#c99a68" stroke="#6b4a3a" stroke-width="3"/><circle cx="${w/2}" cy="${10+i*(h-20)/3+((h-20)/3-8)/2}" r="6" fill="#6b4a3a"/>`).join("")}`,
+ curtain:(w,h)=>`<path d="M0 0H${w}V${h}Q${w*.75} ${h-14} ${w/2} ${h}T0 ${h}z" fill="#e7b9c4" stroke="#15110e" stroke-width="4"/>${[1,2,3].map(i=>`<line x1="${i*w/4}" y1="4" x2="${i*w/4}" y2="${h-8}" stroke="#c98fa0" stroke-width="4"/>`).join("")}`,
+ box:(w,h)=>`<rect y="${h*.2}" width="${w}" height="${h*.8}" fill="#c9965a" stroke="#15110e" stroke-width="4"/><path d="M0 ${h*.2}L${w*.12} 0H${w*.88}L${w} ${h*.2}z" fill="#ddaa6c" stroke="#15110e" stroke-width="4"/><text x="${w/2}" y="${h*.68}" text-anchor="middle" font-size="${h*.22}" fill="#7a4f22" font-family="DotGothic16">みかん</text>`,
+ shelfbox:(w,h)=>[0,1,2,3].map(i=>`<rect x="${i*w/4+3}" y="${h*.12+(i%2)*6}" width="${w/4-6}" height="${h*.88-(i%2)*6}" rx="5" fill="${["#e2493a","#f0c04a","#4f9a3e","#3d6fb6","#ffffff","#c9a77c"][(i+Math.round(w))%6]}" stroke="#15110e" stroke-width="3"/>`).join(""),
+ bag:(w,h)=>`<path d="M6 ${h*.15}H${w-6}L${w} ${h}H0z" fill="#c9a06a" stroke="#15110e" stroke-width="4"/><path d="M6 ${h*.15}l8 -${h*.15}h${w-28}l8 ${h*.15}" fill="#b78d58" stroke="#15110e" stroke-width="3"/>`,
+ chair:(w,h)=>`<rect x="0" y="0" width="${w}" height="${h*.6}" rx="10" fill="#f2a71b" stroke="#15110e" stroke-width="4"/><rect x="${w*.1}" y="${h*.6}" width="8" height="${h*.4}" fill="#8c8f96"/><rect x="${w*.8}" y="${h*.6}" width="8" height="${h*.4}" fill="#8c8f96"/>`,
+ trash:(w,h)=>`<path d="M8 ${h*.12}H${w-8}L${w-18} ${h}H18z" fill="#8c8f96" stroke="#15110e" stroke-width="4"/><rect x="0" y="0" width="${w}" height="${h*.14}" rx="4" fill="#6e7178" stroke="#15110e" stroke-width="4"/>`,
+ plant:(w,h)=>`<path d="M${w*.2} ${h*.6}H${w*.8}L${w*.7} ${h}H${w*.3}z" fill="#b86b3c" stroke="#15110e" stroke-width="4"/>${[[.5,.0],[.2,.15],[.8,.12],[.35,.3],[.68,.32]].map(([x,y])=>`<ellipse cx="${w*x}" cy="${h*y+h*.15}" rx="${w*.22}" ry="${h*.14}" fill="#4f9a3e" stroke="#2f6b3f" stroke-width="3"/>`).join("")}`,
+ paper:(w,h)=>`<rect width="${w}" height="${h}" fill="#f4f1e8" stroke="#15110e" stroke-width="4"/><line x1="${w/2}" y1="0" x2="${w/2}" y2="${h}" stroke="#bbb" stroke-width="3"/>${[0,1,2,3,4].map(i=>`<rect x="12" y="${14+i*h/6}" width="${w/2-24}" height="6" fill="#999"/><rect x="${w/2+12}" y="${14+i*h/6}" width="${w/2-24}" height="6" fill="#999"/>`).join("")}<text x="${w/4}" y="${h*.12}" font-size="14" font-family="DotGothic16" fill="#333">しんぶん</text>`,
+ menu:(w,h)=>`<path d="M${w*.1} ${h}L${w*.2} 0H${w*.8}L${w*.9} ${h}z" fill="#f4e3c0" stroke="#15110e" stroke-width="4"/><text x="${w/2}" y="${h*.35}" text-anchor="middle" font-size="16" font-family="DotGothic16" fill="#7a3b22">MENU</text>`
+};
 const ROOM={
- home:{surf:300,svg:`<rect width="1000" height="600" fill="#efe2c6"/><rect y="330" width="1000" height="270" fill="#cfd59c"/>${[0,1,2,3,4].map(i=>`<line x1="${i*250}" y1="330" x2="${i*250-60}" y2="600" stroke="#a9b277" stroke-width="3"/>`).join("")}<line x1="0" y1="460" x2="1000" y2="460" stroke="#a9b277" stroke-width="3"/><rect x="60" y="70" width="220" height="170" fill="#bfe3f4" stroke="#6b4a3a" stroke-width="10"/><line x1="170" y1="70" x2="170" y2="240" stroke="#6b4a3a" stroke-width="6"/><rect x="760" y="120" width="160" height="210" fill="#b98a5a" stroke="#6b4a3a" stroke-width="6"/><line x1="500" y1="0" x2="500" y2="70" stroke="#333" stroke-width="3"/><path d="M440 70h120l-30 40h-60z" fill="#fff3c4" stroke="#6b4a3a" stroke-width="4"/><path d="M220 330h560l40 200H180z" fill="#c9483b" stroke="#15110e" stroke-width="4"/>${[0,1,2,3,4,5,6].map(i=>`<circle cx="${240+i*85}" cy="${400+(i%2)*60}" r="14" fill="#f0c04a" opacity=".8"/>`).join("")}<rect x="250" y="290" width="500" height="40" rx="6" fill="#a8743f" stroke="#15110e" stroke-width="4"/><ellipse cx="700" cy="292" rx="40" ry="10" fill="#8a5a36"/><circle cx="688" cy="280" r="14" fill="#f39a2b"/><circle cx="712" cy="282" r="14" fill="#f39a2b"/>`},
- shop:{surf:330,svg:`<rect width="1000" height="600" fill="#f4f6f8"/><rect y="470" width="1000" height="130" fill="#dfe3e8"/>${[0,1,2,3,4,5,6,7,8,9].map(i=>`<line x1="${i*110}" y1="470" x2="${i*110-40}" y2="600" stroke="#c7ccd3" stroke-width="2"/>`).join("")}<rect x="120" y="40" width="760" height="440" fill="#3b4048" rx="10"/><rect x="140" y="70" width="720" height="390" fill="#d8eef7"/>${[210,330,450].map(y=>`<rect x="140" y="${y}" width="720" height="12" fill="#9aa3ad"/>`).join("")}${[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${160+i*78}" y="${150+(i%3)*4}" width="44" height="60" rx="6" fill="${["#e2493a","#f0c04a","#4f9a3e","#3d6fb6","#fff"][i%5]}" opacity=".85"/><rect x="${165+i*78}" y="${400-(i%2)*6}" width="40" height="${50+(i%2)*6}" rx="4" fill="${["#ffffff","#c9a77c","#8a5a36","#f2e3c9"][i%4]}" opacity=".9"/>`).join("")}<rect x="120" y="20" width="760" height="40" rx="8" fill="var(--rc)"/>`},
- mall:{surf:360,svg:`<rect width="1000" height="600" fill="#d4d7dd"/><rect y="300" width="1000" height="300" fill="#ebe6dc"/>${[0,1,2].map(i=>`<rect x="${60+i*310}" y="60" width="270" height="200" fill="#fff" stroke="#8c8f96" stroke-width="6"/><rect x="${80+i*310}" y="80" width="230" height="60" fill="${["#f2a71b","#e2493a","#4f9a3e"][i]}" opacity=".8"/><rect x="${60+i*310}" y="230" width="270" height="70" fill="#a7abb3"/>`).join("")}<rect x="280" y="360" width="440" height="30" rx="6" fill="#c9b08a" stroke="#15110e" stroke-width="4"/><rect x="300" y="390" width="12" height="150" fill="#8c8f96"/><rect x="688" y="390" width="12" height="150" fill="#8c8f96"/><rect x="200" y="420" width="70" height="120" rx="10" fill="#f2a71b" opacity=".7"/><rect x="730" y="420" width="70" height="120" rx="10" fill="#f2a71b" opacity=".7"/>`},
- cafe:{surf:350,svg:`<rect width="1000" height="600" fill="#7a4a2c"/>${[0,1,2,3,4,5,6,7,8,9,10].map(i=>`<line x1="${i*100}" y1="0" x2="${i*100}" y2="330" stroke="#5f3820" stroke-width="4"/>`).join("")}<rect y="330" width="1000" height="270" fill="#4a2c1a"/><rect x="120" y="150" width="760" height="200" rx="30" fill="#8c1f1f" stroke="#15110e" stroke-width="4"/>${[0,1,2,3,4,5,6].map(i=>`<line x1="${200+i*100}" y1="165" x2="${200+i*100}" y2="335" stroke="#6d1616" stroke-width="4"/>`).join("")}${[250,750].map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="60" stroke="#222" stroke-width="3"/><path d="M${x-40} 60h80l-20 34h-40z" fill="#ffd98a" stroke="#15110e" stroke-width="3"/><circle cx="${x}" cy="120" r="70" fill="#ffd98a" opacity=".18"/>`).join("")}<rect x="240" y="350" width="520" height="34" rx="6" fill="#5a341c" stroke="#15110e" stroke-width="4"/><rect x="480" y="384" width="40" height="170" fill="#3a2212"/><ellipse cx="500" cy="556" rx="110" ry="14" fill="#2a170c"/>`}
+ home:{size:12,svg:`<rect width="1000" height="600" fill="#efe2c6"/><rect y="330" width="1000" height="270" fill="#cfd59c"/>${[0,1,2,3,4].map(i=>`<line x1="${i*250}" y1="330" x2="${i*250-60}" y2="600" stroke="#a9b277" stroke-width="3"/>`).join("")}<line x1="0" y1="460" x2="1000" y2="460" stroke="#a9b277" stroke-width="3"/><rect x="60" y="70" width="220" height="170" fill="#bfe3f4" stroke="#6b4a3a" stroke-width="10"/><line x1="500" y1="0" x2="500" y2="70" stroke="#333" stroke-width="3"/><path d="M440 70h120l-30 40h-60z" fill="#fff3c4" stroke="#6b4a3a" stroke-width="4"/><rect x="250" y="290" width="500" height="40" rx="6" fill="#a8743f" stroke="#15110e" stroke-width="4"/><ellipse cx="700" cy="292" rx="40" ry="10" fill="#8a5a36"/><circle cx="688" cy="280" r="14" fill="#f39a2b"/><circle cx="712" cy="282" r="14" fill="#f39a2b"/>`,
+  spots:[{t:"futon",x:220,y:330,w:560,h:200,open:"translateY(62%)"},{t:"cushion",x:70,y:470,w:150,h:80,open:"translate(-40%,-30%) rotate(-14deg)"},{t:"drawer",x:760,y:120,w:160,h:210,open:"translateX(55%)"},{t:"curtain",x:170,y:70,w:110,h:170,open:"translateX(-95%) scaleX(.6)"},{t:"box",x:820,y:440,w:140,h:120,open:"translateY(-75%) rotate(8deg)"}],
+  empty:["みかんの皮しかない","ほこりが舞った","おばあちゃんのメガネが出てきた","なにもいない…","あったかい。でもなにもいない"]},
+ shop:{size:9,svg:`<rect width="1000" height="600" fill="#f4f6f8"/><rect y="470" width="1000" height="130" fill="#dfe3e8"/>${[0,1,2,3,4,5,6,7,8,9].map(i=>`<line x1="${i*110}" y1="470" x2="${i*110-40}" y2="600" stroke="#c7ccd3" stroke-width="2"/>`).join("")}<rect x="120" y="40" width="760" height="440" fill="#3b4048" rx="10"/><rect x="140" y="70" width="720" height="390" fill="#d8eef7"/>${[210,330,450].map(y=>`<rect x="140" y="${y}" width="720" height="12" fill="#9aa3ad"/>`).join("")}<rect x="120" y="20" width="760" height="40" rx="8" fill="var(--rc)"/>`,
+  spots:[[160,105],[400,105],[640,105],[160,225],[400,225],[640,225],[160,345],[400,345],[640,345]].map(([x,y])=>({t:"shelfbox",x,y,w:200,h:105,open:"translateX(45%) translateY(-8%)"})),
+  empty:["おにぎりしかない","プリンと目が合った","つめたい…","なにもいない…","ヨーグルトがならんでいる"]},
+ mall:{size:11,svg:`<rect width="1000" height="600" fill="#d4d7dd"/><rect y="300" width="1000" height="300" fill="#ebe6dc"/>${[0,1,2].map(i=>`<rect x="${60+i*310}" y="60" width="270" height="200" fill="#fff" stroke="#8c8f96" stroke-width="6"/><rect x="${80+i*310}" y="80" width="230" height="60" fill="${["#f2a71b","#e2493a","#4f9a3e"][i]}" opacity=".8"/><rect x="${60+i*310}" y="230" width="270" height="70" fill="#a7abb3"/>`).join("")}<rect x="280" y="360" width="440" height="30" rx="6" fill="#c9b08a" stroke="#15110e" stroke-width="4"/><rect x="300" y="390" width="12" height="150" fill="#8c8f96"/><rect x="688" y="390" width="12" height="150" fill="#8c8f96"/>`,
+  spots:[{t:"bag",x:520,y:240,w:130,h:120,open:"translate(40%,-20%) rotate(18deg)"},{t:"chair",x:180,y:390,w:90,h:150,open:"translateX(-60%)"},{t:"chair",x:730,y:390,w:90,h:150,open:"translateX(60%)"},{t:"trash",x:40,y:420,w:110,h:160,open:"translateY(-60%)"},{t:"plant",x:860,y:380,w:110,h:200,open:"translateX(40%) rotate(10deg)"}],
+  empty:["ポテトが1本おちていた","トレーしかない","なにもいない…","レシートが出てきた"]},
+ cafe:{size:11,svg:`<rect width="1000" height="600" fill="#7a4a2c"/>${[0,1,2,3,4,5,6,7,8,9,10].map(i=>`<line x1="${i*100}" y1="0" x2="${i*100}" y2="330" stroke="#5f3820" stroke-width="4"/>`).join("")}<rect y="330" width="1000" height="270" fill="#4a2c1a"/><rect x="120" y="150" width="760" height="200" rx="30" fill="#8c1f1f" stroke="#15110e" stroke-width="4"/>${[0,1,2,3,4,5,6].map(i=>`<line x1="${200+i*100}" y1="165" x2="${200+i*100}" y2="335" stroke="#6d1616" stroke-width="4"/>`).join("")}${[250,750].map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="60" stroke="#222" stroke-width="3"/><path d="M${x-40} 60h80l-20 34h-40z" fill="#ffd98a" stroke="#15110e" stroke-width="3"/><circle cx="${x}" cy="120" r="70" fill="#ffd98a" opacity=".18"/>`).join("")}<rect x="240" y="350" width="520" height="34" rx="6" fill="#5a341c" stroke="#15110e" stroke-width="4"/><rect x="480" y="384" width="40" height="170" fill="#3a2212"/><ellipse cx="500" cy="556" rx="110" ry="14" fill="#2a170c"/>`,
+  spots:[{t:"paper",x:280,y:220,w:200,h:130,open:"translate(-30%,-55%) rotate(-12deg)"},{t:"menu",x:580,y:250,w:90,h:100,open:"translateX(80%) rotate(15deg)"},{t:"redcushion",x:140,y:190,w:150,h:130,open:"translate(-40%,-40%) rotate(-20deg)"},{t:"redcushion",x:710,y:190,w:150,h:130,open:"translate(40%,-40%) rotate(20deg)"},{t:"plant",x:880,y:380,w:100,h:200,open:"translateX(40%) rotate(10deg)"}],
+  empty:["おしぼりしかない","豆菓子が出てきた","なにもいない…","ソファがふかふか"]}
 };
 const roomKind=L=>L.kind==="home"?"home":L.kind==="cafe"?"cafe":L.kind==="mall"?"mall":"shop";
 let roomEl=null;
@@ -301,17 +336,35 @@ function enter(L){
   if(roomEl)roomEl.remove();
   const k=roomKind(L),R=ROOM[k];
   const here=DATA.map((d,i)=>({d,i})).filter(({d})=>(d.rooms||[]).includes(L.id));
+  const order=R.spots.map((_,n)=>n).sort(()=>Math.random()-.5);
+  const hideAt={};here.forEach((h,n)=>hideAt[order[n]]=h);
   roomEl=document.createElement("div");roomEl.className="room";
   roomEl.innerHTML=`<div class="rst"><svg viewBox="0 0 1000 600" preserveAspectRatio="none" style="--rc:${L.roof}">${R.svg}</svg></div><div class="rbar"><div class="rname dot"></div><button class="out" type="button">そとにでる</button></div>`;
-  roomEl.querySelector(".rname").innerHTML=`${esc(L.name)}<small>${here.length?`コーヒーが ${here.length}ひき いる`:"コーヒーは いないみたい"}</small>`;
-  const st=roomEl.querySelector(".rst");
-  here.forEach(({d,i},n)=>{
-    const bt=document.createElement("button");bt.type="button";bt.className="rk";bt.setAttribute("aria-label",d.name+"に話しかける");
-    const x=here.length===1?50:30+n*(40/(here.length-1));
-    bt.style.left=x+"%";bt.style.top=(R.surf/6)+"%";
-    bt.innerHTML=`<span>${pic(d)}</span>`;
-    const rb={el:bt,i,stop:false};bt.addEventListener("click",()=>talk(rb));
-    st.appendChild(bt);
+  const nm=roomEl.querySelector(".rname");let left=here.length;
+  const label=()=>{nm.innerHTML=`${esc(L.name)}<small>${here.length?(left?`コーヒーが ${left}ひき かくれている`:"ぜんぶ 見つけた！"):"コーヒーは いないみたい"}</small>`};label();
+  const st=roomEl.querySelector(".rst"),P=(v,t)=>v/t*100+"%";
+  R.spots.forEach((sp,n)=>{
+    const h=hideAt[n];let hidEl=null;
+    if(h){
+      hidEl=document.createElement("button");hidEl.type="button";hidEl.className="hid";hidEl.tabIndex=-1;hidEl.setAttribute("aria-label",h.d.name+"に話しかける");
+      const wpct=Math.min(R.size,sp.h*.9*.76/10);
+      Object.assign(hidEl.style,{left:P(sp.x+sp.w/2,1000),top:P(sp.y+sp.h-4,600),width:wpct+"%",aspectRatio:"76/100"});
+      hidEl.innerHTML=pic(h.d);st.appendChild(hidEl);
+      const rb={el:hidEl,i:h.i,stop:false};hidEl.addEventListener("click",()=>talk(rb));
+    }
+    const b=document.createElement("button");b.type="button";b.className="sp";b.setAttribute("aria-label","しらべる");
+    Object.assign(b.style,{left:P(sp.x,1000),top:P(sp.y,600),width:P(sp.w,1000),height:P(sp.h,600)});
+    b.innerHTML=`<svg viewBox="0 0 ${sp.w} ${sp.h}" preserveAspectRatio="none">${SPOT[sp.t](sp.w,sp.h)}</svg>`;
+    let opened=false;
+    b.addEventListener("click",()=>{
+      if(opened){b.style.transform="";opened=false;return}
+      b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
+      setTimeout(()=>{b.classList.remove("shake");b.style.transform=sp.open;opened=true},still?0:300);
+      if(hidEl){if(!hidEl.classList.contains("pop")){left--;label();setTimeout(()=>{hidEl.classList.add("pop");hidEl.tabIndex=0;setTimeout(()=>talk({el:hidEl,i:hidEl._i,stop:false}),550)},450)}}
+      else{const m=document.createElement("div");m.className="msg2 dot";m.textContent=R.empty[Math.floor(Math.random()*R.empty.length)];Object.assign(m.style,{left:P(sp.x+sp.w/2,1000),top:P(sp.y,600)});st.appendChild(m);setTimeout(()=>m.remove(),1700)}
+    });
+    if(hidEl)hidEl._i=h.i;
+    st.appendChild(b);
   });
   roomEl.querySelector(".out").addEventListener("click",leave);
   ["pointerdown","wheel"].forEach(t=>roomEl.addEventListener(t,e=>e.stopPropagation()));
@@ -342,11 +395,11 @@ const bots=DATA.map((d,i)=>{
   const el=document.createElement("button");el.className="kun";el.type="button";
   el.setAttribute("aria-label",d.name+"に話しかける");
   el.innerHTML=`<span class="shadow"></span><span class="body" style="display:block;position:relative">${pic(d)}</span><span class="bub dot">${found.has(i)?esc(d.name):"？？？"}</span>`;
-  world.appendChild(el);
   const b={el,i,x:0,y:0,vx:0,vy:0,wait:0,stop:false};
   el.addEventListener("click",()=>{if(dragged)return;talk(b)});
   return b;
 });
+bots.length=0; /* コーヒーは建物の中にかくれている */
 function bounds(){return{w:WW-80,top:20,h:WH-110}}
 const habOf=b=>LM.find(L=>L.id===DATA[b.i].hab)||HOME;
 function place(){bots.forEach(b=>{const L=habOf(b);const a=Math.random()*Math.PI*2,r=170+Math.random()*190;b.x=Math.max(10,Math.min(WW-90,L.x+Math.cos(a)*r-39));b.y=Math.max(10,Math.min(WH-120,L.y-40+Math.sin(a)*r*.8-90));pick(b)});}
