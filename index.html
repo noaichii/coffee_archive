@@ -71,6 +71,11 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .start ol{margin:0 0 20px;padding-left:1.3em;color:var(--sub);font-size:15px}
 .start .btns{display:flex;gap:10px;flex-wrap:wrap}
 .start .go{background:var(--red);border-color:#15110e;color:#fff}
+.warp{position:absolute;left:12px;bottom:12px;right:184px;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.warp button{flex:none;min-height:40px;padding:4px 12px;font-size:14px;background:#fffffff0;color:#15110e;border-color:#15110e;box-shadow:2px 2px 0 #15110e;font-family:"DotGothic16",monospace}
+.warp button.home{background:var(--red);color:#fff}
+.mini{cursor:pointer}
+@media(max-width:600px){.warp{right:12px;bottom:130px}.zoom{bottom:254px}}
 .mini{position:absolute;right:12px;bottom:12px;width:156px;height:108px;background:#ffffffd0;border:2px solid #15110e;border-radius:10px;overflow:hidden;z-index:5}
 .mini .v{position:absolute;border:2px solid var(--red);border-radius:3px}
 .mini .p{position:absolute;width:7px;height:7px;margin:-3px;border-radius:50%;background:#5a3a26}
@@ -107,7 +112,8 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
     </div>
   </div>
   <div class="zoom"><button type="button" id="home" aria-label="原っぱのまんなかにもどる" class="dot">◎</button></div>
-  <div class="mini" id="mini" aria-hidden="true"><span class="lab dot">ちず</span><span class="v" id="mv"></span></div>
+  <nav class="warp" id="warp" aria-label="場所にとぶ"></nav>
+  <div class="mini" id="mini" title="押した場所にとぶ"><span class="lab dot">ちず</span><span class="v" id="mv"></span></div>
 </section>
 
 <style>
@@ -295,7 +301,8 @@ const habOf=b=>LM.find(L=>L.id===DATA[b.i].hab)||HOME;
 function place(){bots.forEach(b=>{const L=habOf(b);const a=Math.random()*Math.PI*2,r=170+Math.random()*190;b.x=Math.max(10,Math.min(WW-90,L.x+Math.cos(a)*r-39));b.y=Math.max(10,Math.min(WH-120,L.y-40+Math.sin(a)*r*.8-90));pick(b)});}
 function pick(b){const a=Math.random()*Math.PI*2,sp=.3+Math.random()*.45;b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp*.7;b.wait=80+Math.random()*200}
 /* カメラ（ドラッグ・ホイール・矢印キーで原っぱを見て回る） */
-const cam={x:0,y:0};let dragged=false,camReady=false;
+const cam={x:0,y:0};let camT=null;
+function jumpTo(x,y){camT={x:Math.max(0,Math.min(WW-field.clientWidth,x-field.clientWidth/2)),y:Math.max(0,Math.min(WH-field.clientHeight,y-field.clientHeight/2))};if(still){cam.x=camT.x;cam.y=camT.y;camT=null}}let dragged=false,camReady=false;
 function clampCam(){cam.x=Math.max(0,Math.min(WW-field.clientWidth,cam.x));cam.y=Math.max(0,Math.min(WH-field.clientHeight,cam.y))}
 function center(){cam.x=HOME.x-field.clientWidth/2;cam.y=HOME.y-90-field.clientHeight/2;clampCam()}
 let ds=null;
@@ -304,13 +311,17 @@ field.addEventListener("pointermove",e=>{
   if(!ds||e.pointerId!==ds.id)return;
   const dx=e.clientX-ds.x,dy=e.clientY-ds.y;
   if(!ds.on&&Math.hypot(dx,dy)>6){ds.on=true;document.getElementById("hint").style.opacity=".0";dragged=true;field.classList.add("drag");try{field.setPointerCapture(e.pointerId)}catch(_){}}
-  if(ds.on){cam.x=ds.cx-dx;cam.y=ds.cy-dy;clampCam()}
+  if(ds.on){camT=null;cam.x=ds.cx-dx;cam.y=ds.cy-dy;clampCam()}
 });
 const endDrag=()=>{if(ds&&ds.on)setTimeout(()=>dragged=false,0);ds=null;field.classList.remove("drag")};
 field.addEventListener("pointerup",endDrag);field.addEventListener("pointercancel",endDrag);
-field.addEventListener("wheel",e=>{e.preventDefault();cam.x+=e.deltaX;cam.y+=e.deltaY;clampCam()},{passive:false});
+field.addEventListener("wheel",e=>{e.preventDefault();camT=null;cam.x+=e.deltaX;cam.y+=e.deltaY;clampCam()},{passive:false});
 field.addEventListener("keydown",e=>{const m={ArrowLeft:[-90,0],ArrowRight:[90,0],ArrowUp:[0,-90],ArrowDown:[0,90]}[e.key];if(m&&!cur&&e.target===field){e.preventDefault();cam.x+=m[0];cam.y+=m[1];clampCam()}});
-document.getElementById("home").addEventListener("click",center);
+document.getElementById("home").addEventListener("click",()=>jumpTo(HOME.x,HOME.y-90));
+const warp=document.getElementById("warp");
+LM.forEach(L=>{const bt=document.createElement("button");bt.type="button";bt.textContent=L.name;if(L.id==="home")bt.className="home";bt.addEventListener("click",()=>jumpTo(L.x,L.y-L.h/2+60));warp.appendChild(bt)});
+["pointerdown","wheel"].forEach(t=>{warp.addEventListener(t,e=>e.stopPropagation());document.getElementById("mini").addEventListener(t,e=>e.stopPropagation())});
+document.getElementById("mini").addEventListener("click",e=>{const r=e.currentTarget.getBoundingClientRect();jumpTo((e.clientX-r.left-2)/MS,(e.clientY-r.top-2)/MS)});
 const startEl=document.getElementById("start");
 document.getElementById("go").addEventListener("click",()=>{startEl.hidden=true;field.focus({preventScroll:true})});
 document.getElementById("toZ").addEventListener("click",()=>{startEl.hidden=true;go("zukan",true)});
@@ -325,6 +336,7 @@ function tick(){
   if(!placed){placed=true;place()}
   if(!camReady){camReady=true;center()}
   field.scrollLeft=0;field.scrollTop=0;
+  if(camT){cam.x+=(camT.x-cam.x)*.14;cam.y+=(camT.y-cam.y)*.14;if(Math.hypot(camT.x-cam.x,camT.y-cam.y)<1){cam.x=camT.x;cam.y=camT.y;camT=null}}
   world.style.transform=`translate(${-cam.x}px,${-cam.y}px)`;
   Object.assign(mv.style,{left:cam.x*MS+"px",top:cam.y*MS+"px",width:field.clientWidth*MS+"px",height:field.clientHeight*MS+"px"});
   bots.forEach((b,k)=>{const s=dots[k];s.hidden=!found.has(b.i);s.style.left=(b.x+39)*MS+"px";s.style.top=(b.y+90)*MS+"px"});
