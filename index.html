@@ -189,8 +189,14 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 
 <script>
 {
-/* ここを差し替える。タグ：imm=没入度(1ただの水分補給 2ちょっと落ち着く 3ひと息つける 4気分が変わる 5完全に浸れる)。img に写真のファイル名（例: "photos/can1.png"）を入れると、絵の代わりに写真が歩く */
+/* ここを差し替える。項目：name date price place(買った所) where(飲んだ所) temp cry(鳴き声) eco(味の感想) bg(背景) img(写真) タグ：imm=没入度(1ただの水分補給 2ちょっと落ち着く 3ひと息つける 4気分が変わる 5完全に浸れる)。img に写真のファイル名（例: "photos/can1.png"）を入れると、絵の代わりに写真が歩く */
 const DATA=[
+ {name:"Mt.RAINIER カフェラッテ",kind:"cup",c1:"#c9a77c",c2:"#2f6b3f",img:"images/rainier.png",date:"12/4 17:15",price:"214円",place:"近所のローソン",where:"おばあちゃんの家のこたつ",temp:"アイス",cry:"CAFFÈ LATTE。",eco:"甘くて苦味はほとんどない。酸っぱさがなくて好きな味。",bg:"インフル明け初めて飲んだコーヒー。私は今、パソコン作業をしている。内容はコーヒーのアーカイブサイトの制作だ。",imm:3},
+ {name:"スターバックス カフェラテ",kind:"cup",c1:"#e9b77a",c2:"#1e5a3c",img:"images/starbucks.png",date:"12/4 18:14",price:"248円",place:"近所のローソン",where:"おばあちゃんの家のこたつ",temp:"アイス",cry:"Caffè Latte。",eco:"ほろ苦い。酸っぱさはなし。",bg:"ストローが緑だからスタバに来たみたいな感じがしてワクワクする。なんかでも味変。",imm:4},
+ {name:"猿田彦コーヒー カフェラテ",kind:"cup",c1:"#d9a65e",c2:"#6b4226",img:"images/sarutahiko.png",date:"12/5 9:42",price:"248円",place:"近所のローソン",where:"おばあちゃんち",temp:"アイス",cry:"SARUTAHIKO COFFEE。",eco:"豆を感じる味。",bg:"朝ごはんを食べながら飲む。パッケージがマットな質感。",imm:2},
+ {name:"マクドのアイスコーヒー",kind:"cup",c1:"#ffffff",c2:"#f2a71b",img:"images/mcdonalds.png",date:"12/5 15:41",price:"950円（セット価格）",place:"アバンティ京都",where:"アバンティ京都のフードコート、帰りの電車",temp:"アイス",cry:"……（Mのマークだけで語る）",eco:"可もなく不可もない美味しさ。",bg:"彼氏と彼氏の友達と食べた。バイト前に急いで食べたセットのコーヒー。実際にはなかった、だから帰りの電車で飲みながら帰った。",imm:1},
+ {name:"明治 おいしいミルクコーヒー",kind:"pack",c1:"#f3ece0",c2:"#b49a74",img:"images/meiji.png",date:"12/6 10:34",price:"？？？円",place:"近所のドラッグユタカ",where:"リビング",temp:"アイス",cry:"ミルクひきたつ、やさしい甘み。",eco:"これはコーヒーではないけど、おいしい。あれなんか味変わりました？",bg:"おいしいミルクコーヒーは前期すごくハマって毎日飲んでいた。",imm:2},
+ {name:"コメダのソフトクリームのせアイスコーヒー",kind:"mug",c1:"#e8e3dc",c2:"#4a2412",img:"images/komeda.png",date:"12/6 12:52",price:"700円",place:"コメダ珈琲 京都駅八条口店",where:"コメダ珈琲 京都駅八条口店",temp:"アイス",cry:"……（ソフトクリームがゆれている）",eco:"少し酸っぱい。ソフトクリームと混ざって甘くなる。",bg:"彼氏とコメダに行って二人並んで作業をしながら飲んだ。コメダでする作業はちょっと捗った。",imm:4}
 ];
 const KEY="yasei-coffee-found-v2";
 let found=new Set(),openAll=false;
@@ -207,7 +213,7 @@ function draw(d){
   else s=`<path d="M58 40c12 0 12 22 0 22" stroke="${a}" stroke-width="6" fill="none"/><rect x="14" y="28" width="46" height="50" rx="10" fill="${a}" stroke="#0002"/><ellipse cx="37" cy="30" rx="21" ry="5" fill="${b}"/><path d="M30 14q4-6 0-10M40 16q4-6 0-10" stroke="#9998" stroke-width="2" fill="none"/>${eyes(50)}`;
   return `<svg viewBox="0 0 76 100" width="78" height="100" aria-hidden="true">${s}<g class="legs"><line x1="30" y1="82" x2="28" y2="96"/><line x1="46" y1="82" x2="48" y2="96"/></g></svg>`;
 }
-const pic=d=>d.img?`<img src="${esc(d.img)}" alt="">`:draw(d);
+const pic=d=>d.img?`<svg viewBox="0 0 76 100" width="78" height="100" aria-hidden="true"><image href="${esc(d.img)}" x="2" y="0" width="72" height="86" preserveAspectRatio="xMidYMax meet"/><g class="legs"><line x1="30" y1="84" x2="28" y2="96"/><line x1="46" y1="84" x2="48" y2="96"/></g></svg>`:draw(d);
 const field=document.getElementById("field"),world=document.getElementById("world");
 const WW=2600,WH=1800;
 field.tabIndex=0;
@@ -292,7 +298,7 @@ function show(){
   const d=DATA[cur.i];
   if(step===0)msg.textContent=`やせいの ${d.name} が あらわれた！`;
   else if(step===1)msg.textContent=`${d.name}「${d.cry}」`;
-  else{msg.innerHTML=`<dl><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>没入度</dt><dd>${IMM[d.imm]}</dd><dt>ひとこと</dt><dd>${esc(d.note)}</dd></dl>`}
+  else{msg.innerHTML=`<dl><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>背景</dt><dd>${esc(d.bg)}</dd><dt>没入度</dt><dd>${IMM[d.imm]}</dd></dl>`}
   nextB.innerHTML=step<2?'つぎへ <span class="tri">▼</span>':(found.has(cur.i)?"とじる":"図鑑にきろく");
 }
 function close(){talkEl.classList.remove("on");stage.classList.remove("on");if(cur){cur.stop=false;cur.el.focus({preventScroll:true})}cur=null}
@@ -330,7 +336,7 @@ function render(keep){
   let list=DATA.map((d,i)=>({d,i})).filter(({d,i})=>!filtering||((openAll||found.has(i))&&match(d)));
   if(sortBy!=="no")list.sort((a,b)=>sortBy==="imm"?b.d.imm-a.d.imm:a.d.imm-b.d.imm);
   grid.innerHTML=list.map(({d,i})=>{const s=openAll||found.has(i);const no=String(i+1).padStart(3,"0");
-    return `<article class="card ${s?"":"no"}"><div class="pic">${pic(d)}</div><span class="no-n dot">No.${no}</span><h3>${s?esc(d.name):"？？？"}</h3>${s?`<dl><dt>鳴き声</dt><dd class="cry">「${esc(d.cry)}」</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>捕獲</dt><dd>${esc(d.date)}・<span class="price">${esc(d.price)}</span></dd><dt>ひとこと</dt><dd>${esc(d.note)}</dd></dl>${tagHtml(d)}`:`<dl><dt>生息地</dt><dd>まだ話しかけていない</dd></dl>`}</article>`}).join("");
+    return `<article class="card ${s?"":"no"}"><div class="pic">${pic(d)}</div><span class="no-n dot">No.${no}</span><h3>${s?esc(d.name):"？？？"}</h3>${s?`<dl><dt>鳴き声</dt><dd class="cry">「${esc(d.cry)}」</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>背景</dt><dd>${esc(d.bg)}</dd><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>飲んだ所</dt><dd>${esc(d.where)}・${esc(d.temp)}</dd><dt>捕獲</dt><dd>${esc(d.date)}・<span class="price">${esc(d.price)}</span></dd></dl>${tagHtml(d)}`:`<dl><dt>生息地</dt><dd>まだ話しかけていない</dd></dl>`}</article>`}).join("");
   document.getElementById("empty").hidden=list.length>0;
   if(!keep)buildFilters();
   document.getElementById("count").textContent=`${found.size}/${DATA.length}`;
