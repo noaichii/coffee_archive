@@ -124,8 +124,6 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .glow{position:absolute;pointer-events:none;z-index:4001;border-radius:50%;background:radial-gradient(#ffd98acc,#ffd98a00 70%);opacity:0;transition:opacity 1s}
 .field[data-tod=night] .glow{opacity:1}.field[data-tod=evening] .glow{opacity:.45}
 .tod{position:absolute;right:12px;top:12px;z-index:5;background:#fffd;color:#15110e;border-radius:10px;padding:2px 10px;font-size:14px}
-.snd{width:auto!important;padding:0 12px!important}
-.snd[aria-pressed=true]{background:var(--red)!important;color:#fff!important}
 .zoom{position:absolute;right:12px;bottom:130px;display:flex;flex-direction:column;gap:6px;z-index:5}
 .zoom button{width:44px;padding:0;background:#fffe;color:#15110e;border-color:#15110e}
 .kun{position:absolute;left:0;top:0;width:78px;height:104px;padding:0;border:0;background:none;min-height:0;border-radius:16px;will-change:transform}
@@ -166,7 +164,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
     </div>
   </div>
   <span class="tod dot" id="tod"></span>
-  <div class="zoom"><button type="button" id="snd" class="dot snd" aria-pressed="false">♪ おと</button><button type="button" id="home" aria-label="原っぱのまんなかにもどる" class="dot">◎</button></div>
+  <div class="zoom"><button type="button" id="home" aria-label="原っぱのまんなかにもどる" class="dot">◎</button></div>
   <div class="mini" id="mini" title="押した場所にとぶ"><span class="lab dot">ちず</span><span class="v" id="mv"></span></div>
 </section>
 
@@ -626,18 +624,7 @@ function setTime(){const h=new Date().getHours();const t=h>=5&&h<10?"morning":h>
   field.dataset.tod=t;tint.style.background={morning:"#ffe6c033",day:"transparent",evening:"#ff8a3d40",night:"#0b1440a6"}[t];
   document.getElementById("tod").textContent={morning:"あさ",day:"ひる",evening:"ゆうがた",night:"よる"}[t];}
 setTime();setInterval(setTime,60000);
-/* ---- おと（原っぱと部屋で変わる、小さなオルゴール） ---- */
-let actx=null,sndOn=false,beat=0,sndTimer=null;
-const SC={field:[0,2,4,7,9],room:[0,3,5,7,10]};
-const MEL={field:[0,2,4,2,5,4,2,1,0,2,4,6,7,6,4,2],room:[0,1,2,1,0,-1,0,3,2,1,0,-1,0,1,0,-1]};
-function note(f,t,len,vol){const o=actx.createOscillator(),g=actx.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+len+.05)}
-function play(){if(!sndOn)return;const inRoom=!!roomEl,k=inRoom?"room":"field",sc=SC[k],m=MEL[k],base=inRoom?220:392,step=inRoom?.42:.3,t=actx.currentTime+.05;
-  const deg=m[beat%m.length],idx=((deg%sc.length)+sc.length)%sc.length,oct=Math.floor(deg/sc.length);
-  note(base*Math.pow(2,(sc[idx]+12*oct)/12),t,step*2.2,.07);
-  if(beat%4===0)note(base/2*Math.pow(2,sc[(beat/4)%2?3:0]/12),t,step*3.5,.05);
-  beat++;sndTimer=setTimeout(play,step*1000)}
-document.getElementById("snd").addEventListener("click",e=>{const btn=e.currentTarget;try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume();sndOn=!sndOn;btn.setAttribute("aria-pressed",String(sndOn));clearTimeout(sndTimer);if(sndOn)play()}catch(_){btn.textContent="♪ でない…"}});
-document.getElementById("snd").addEventListener("pointerdown",e=>e.stopPropagation());
+
 const ro=new ResizeObserver(()=>{if(field.clientWidth)clampCam()});ro.observe(field);
 render();renderKiroku();renderStats();tick();
 }
