@@ -58,6 +58,19 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .deco{position:absolute;pointer-events:none}
 .deco svg{display:block;width:100%;height:100%}
 .path{position:absolute;background:light-dark(#d9c49a,#4a4231);border-radius:999px;opacity:.75}
+.lm{position:absolute;pointer-events:none}
+.lm svg{display:block;width:100%;height:100%}
+.lm .sign{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);white-space:nowrap;background:#fffffff0;color:#15110e;border:2px solid #15110e;border-radius:8px;padding:0 10px;font-size:15px;box-shadow:3px 3px 0 #15110e}
+.lm.home .sign{background:var(--red);color:#fff;border-color:#15110e}
+.mini .lmd{position:absolute;width:9px;height:9px;margin:-4px;background:#15110e;border-radius:2px}
+.mini .lmd.home{background:var(--red)}
+.start{position:absolute;inset:0;z-index:15;display:grid;place-items:center;padding:16px;background:#15110e88}
+.start .box{background:var(--bg);color:var(--ink);border:3px solid #15110e;border-radius:20px;box-shadow:6px 6px 0 #15110e;max-width:560px;width:100%;padding:clamp(20px,4vw,34px)}
+.start h2{font-size:clamp(24px,4vw,34px);margin-bottom:12px}
+.start .lead{font-size:17px;margin:0 0 14px}
+.start ol{margin:0 0 20px;padding-left:1.3em;color:var(--sub);font-size:15px}
+.start .btns{display:flex;gap:10px;flex-wrap:wrap}
+.start .go{background:var(--red);border-color:#15110e;color:#fff}
 .mini{position:absolute;right:12px;bottom:12px;width:156px;height:108px;background:#ffffffd0;border:2px solid #15110e;border-radius:10px;overflow:hidden;z-index:5}
 .mini .v{position:absolute;border:2px solid var(--red);border-radius:3px}
 .mini .p{position:absolute;width:7px;height:7px;margin:-3px;border-radius:50%;background:#5a3a26}
@@ -80,7 +93,19 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 </style>
 <section class="field" id="field" role="tabpanel" aria-labelledby="t-field" aria-label="観察フィールド。コーヒーを押すと話しかけられます">
   <div class="world" id="world"></div>
-  <span class="hint dot" id="hint">ドラッグして 原っぱを あるきまわろう。しげみや木のうしろにも かくれているかも</span>
+  <span class="hint dot" id="hint">おばあちゃんちから しゅっぱつ。コーヒーは 買ったお店のまわりに すんでいるよ</span>
+  <div class="start" id="start">
+    <div class="box">
+      <h2>コーヒーが、急に飲めるようになったのはなぜか</h2>
+      <p class="lead">インフル明けの3日間、飲んだコーヒーをその場で記録した。その一杯一杯が、買ったお店のまわりで「野生のコーヒー」として暮らしている。</p>
+      <ol class="dot">
+        <li>原っぱをドラッグして歩きまわる</li>
+        <li>見つけたコーヒーに話しかける</li>
+        <li>パッケージの約束（鳴き声）と、飲んだ本当（生態）を図鑑に記録する</li>
+      </ol>
+      <div class="btns"><button class="go dot" id="go">さがしにいく</button><button class="dot" id="toZ">図鑑だけ見る</button></div>
+    </div>
+  </div>
   <div class="zoom"><button type="button" id="home" aria-label="原っぱのまんなかにもどる" class="dot">◎</button></div>
   <div class="mini" id="mini" aria-hidden="true"><span class="lab dot">ちず</span><span class="v" id="mv"></span></div>
 </section>
@@ -191,12 +216,12 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 {
 /* ここを差し替える。項目：name date price place(買った所) where(飲んだ所) temp cry(鳴き声) eco(味の感想) bg(背景) img(写真) タグ：imm=没入度(1ただの水分補給 2ちょっと落ち着く 3ひと息つける 4気分が変わる 5完全に浸れる)。img に写真のファイル名（例: "photos/can1.png"）を入れると、絵の代わりに写真が歩く */
 const DATA=[
- {name:"Mt.RAINIER カフェラッテ",kind:"cup",c1:"#c9a77c",c2:"#2f6b3f",img:"images/rainier.png",date:"12/4 17:15",price:"214円",place:"近所のローソン",where:"おばあちゃんの家のこたつ",temp:"アイス",cry:"CAFFÈ LATTE。",eco:"甘くて苦味はほとんどない。酸っぱさがなくて好きな味。",bg:"インフル明け初めて飲んだコーヒー。私は今、パソコン作業をしている。内容はコーヒーのアーカイブサイトの制作だ。",imm:3},
- {name:"スターバックス カフェラテ",kind:"cup",c1:"#e9b77a",c2:"#1e5a3c",img:"images/starbucks.png",date:"12/4 18:14",price:"248円",place:"近所のローソン",where:"おばあちゃんの家のこたつ",temp:"アイス",cry:"Caffè Latte。",eco:"ほろ苦い。酸っぱさはなし。",bg:"ストローが緑だからスタバに来たみたいな感じがしてワクワクする。なんかでも味変。",imm:4},
- {name:"猿田彦コーヒー カフェラテ",kind:"cup",c1:"#d9a65e",c2:"#6b4226",img:"images/sarutahiko.png",date:"12/5 9:42",price:"248円",place:"近所のローソン",where:"おばあちゃんち",temp:"アイス",cry:"SARUTAHIKO COFFEE。",eco:"豆を感じる味。",bg:"朝ごはんを食べながら飲む。パッケージがマットな質感。",imm:2},
- {name:"マクドのアイスコーヒー",kind:"cup",c1:"#ffffff",c2:"#f2a71b",img:"images/mcdonalds.png",date:"12/5 15:41",price:"950円（セット価格）",place:"アバンティ京都",where:"アバンティ京都のフードコート、帰りの電車",temp:"アイス",cry:"……（Mのマークだけで語る）",eco:"可もなく不可もない美味しさ。",bg:"彼氏と彼氏の友達と食べた。バイト前に急いで食べたセットのコーヒー。実際にはなかった、だから帰りの電車で飲みながら帰った。",imm:1},
- {name:"明治 おいしいミルクコーヒー",kind:"pack",c1:"#f3ece0",c2:"#b49a74",img:"images/meiji.png",date:"12/6 10:34",price:"？？？円",place:"近所のドラッグユタカ",where:"リビング",temp:"アイス",cry:"ミルクひきたつ、やさしい甘み。",eco:"これはコーヒーではないけど、おいしい。あれなんか味変わりました？",bg:"おいしいミルクコーヒーは前期すごくハマって毎日飲んでいた。",imm:2},
- {name:"コメダのソフトクリームのせアイスコーヒー",kind:"mug",c1:"#e8e3dc",c2:"#4a2412",img:"images/komeda.png",date:"12/6 12:52",price:"700円",place:"コメダ珈琲 京都駅八条口店",where:"コメダ珈琲 京都駅八条口店",temp:"アイス",cry:"……（ソフトクリームがゆれている）",eco:"少し酸っぱい。ソフトクリームと混ざって甘くなる。",bg:"彼氏とコメダに行って二人並んで作業をしながら飲んだ。コメダでする作業はちょっと捗った。",imm:4}
+ {name:"Mt.RAINIER カフェラッテ",kind:"cup",c1:"#c9a77c",c2:"#2f6b3f",img:"images/rainier.png",hab:"lawson",date:"12/4 17:15",price:"214円",place:"近所のローソン",where:"おばあちゃんの家のこたつ",temp:"アイス",cry:"CAFFÈ LATTE。",eco:"甘くて苦味はほとんどない。酸っぱさがなくて好きな味。",bg:"インフル明け初めて飲んだコーヒー。私は今、パソコン作業をしている。内容はコーヒーのアーカイブサイトの制作だ。",imm:3},
+ {name:"スターバックス カフェラテ",kind:"cup",c1:"#e9b77a",c2:"#1e5a3c",img:"images/starbucks.png",hab:"lawson",date:"12/4 18:14",price:"248円",place:"近所のローソン",where:"おばあちゃんの家のこたつ",temp:"アイス",cry:"Caffè Latte。",eco:"ほろ苦い。酸っぱさはなし。",bg:"ストローが緑だからスタバに来たみたいな感じがしてワクワクする。なんかでも味変。",imm:4},
+ {name:"猿田彦コーヒー カフェラテ",kind:"cup",c1:"#d9a65e",c2:"#6b4226",img:"images/sarutahiko.png",hab:"lawson",date:"12/5 9:42",price:"248円",place:"近所のローソン",where:"おばあちゃんち",temp:"アイス",cry:"SARUTAHIKO COFFEE。",eco:"豆を感じる味。",bg:"朝ごはんを食べながら飲む。パッケージがマットな質感。",imm:2},
+ {name:"マクドのアイスコーヒー",kind:"cup",c1:"#ffffff",c2:"#f2a71b",img:"images/mcdonalds.png",hab:"avanti",date:"12/5 15:41",price:"950円（セット価格）",place:"アバンティ京都",where:"アバンティ京都のフードコート、帰りの電車",temp:"アイス",cry:"……（Mのマークだけで語る）",eco:"可もなく不可もない美味しさ。",bg:"彼氏と彼氏の友達と食べた。バイト前に急いで食べたセットのコーヒー。実際にはなかった、だから帰りの電車で飲みながら帰った。",imm:1},
+ {name:"明治 おいしいミルクコーヒー",kind:"pack",c1:"#f3ece0",c2:"#b49a74",img:"images/meiji.png",hab:"yutaka",date:"12/6 10:34",price:"？？？円",place:"近所のドラッグユタカ",where:"リビング",temp:"アイス",cry:"ミルクひきたつ、やさしい甘み。",eco:"これはコーヒーではないけど、おいしい。あれなんか味変わりました？",bg:"おいしいミルクコーヒーは前期すごくハマって毎日飲んでいた。",imm:2},
+ {name:"コメダのソフトクリームのせアイスコーヒー",kind:"mug",c1:"#e8e3dc",c2:"#4a2412",img:"images/komeda.png",hab:"komeda",date:"12/6 12:52",price:"700円",place:"コメダ珈琲 京都駅八条口店",where:"コメダ珈琲 京都駅八条口店",temp:"アイス",cry:"……（ソフトクリームがゆれている）",eco:"少し酸っぱい。ソフトクリームと混ざって甘くなる。",bg:"彼氏とコメダに行って二人並んで作業をしながら飲んだ。コメダでする作業はちょっと捗った。",imm:4}
 ];
 const KEY="yasei-coffee-found-v2";
 let found=new Set(),openAll=false;
@@ -218,7 +243,27 @@ const field=document.getElementById("field"),world=document.getElementById("worl
 const WW=2600,WH=1800;
 field.tabIndex=0;
 /* 原っぱの小道と、かくれ場所（しげみ・木・草むら・岩） */
-[[200,880,2200,70,-4],[1250,150,70,1500,0],[500,400,900,56,18],[1500,1300,800,56,-12]].forEach(([x,y,w,h,r])=>{const p=document.createElement("span");p.className="path";Object.assign(p.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px",transform:`rotate(${r}deg)`});world.appendChild(p)});
+const HOME={x:1300,y:1000};
+const LM=[
+ {id:"home",name:"おばあちゃんち（こたつ）",x:1300,y:1000,w:250,h:200,roof:"#6b4a3a",wall:"#f3e6cf",kind:"home"},
+ {id:"lawson",name:"近所のローソン",x:560,y:560,w:260,h:170,roof:"#3d6fb6",wall:"#f7f7f2",kind:"shop"},
+ {id:"avanti",name:"アバンティ京都",x:2060,y:520,w:300,h:260,roof:"#8c8f96",wall:"#d9dbe0",kind:"mall"},
+ {id:"yutaka",name:"ドラッグユタカ",x:620,y:1460,w:260,h:170,roof:"#d9475a",wall:"#fbf6f2",kind:"shop"},
+ {id:"komeda",name:"コメダ珈琲 京都駅八条口店",x:2020,y:1440,w:270,h:200,roof:"#7a3b22",wall:"#ead6bd",kind:"cafe"}
+];
+function building(L){
+  const {w,h,roof,wall,kind}=L;let g="";
+  if(kind==="home")g=`<rect x="30" y="${h*.42}" width="${w-60}" height="${h*.55}" fill="${wall}" stroke="#15110e" stroke-width="3"/><path d="M10 ${h*.46}L${w/2} 8L${w-10} ${h*.46}z" fill="${roof}" stroke="#15110e" stroke-width="3"/><rect x="${w/2-22}" y="${h*.64}" width="44" height="${h*.33}" fill="#8a5a36" stroke="#15110e" stroke-width="3"/><rect x="48" y="${h*.55}" width="46" height="36" fill="#ffe7a8" stroke="#15110e" stroke-width="3"/><rect x="${w-94}" y="${h*.55}" width="46" height="36" fill="#ffe7a8" stroke="#15110e" stroke-width="3"/>`;
+  else if(kind==="mall")g=`<rect x="20" y="10" width="${w-40}" height="${h-14}" fill="${wall}" stroke="#15110e" stroke-width="3"/>${[0,1,2,3].map(r=>[0,1,2,3,4].map(c=>`<rect x="${40+c*((w-80)/5)}" y="${26+r*44}" width="${(w-80)/5-12}" height="28" fill="#a9d3ef" stroke="#15110e" stroke-width="2"/>`).join("")).join("")}<rect x="${w/2-40}" y="${h-60}" width="80" height="56" fill="#a9d3ef" stroke="#15110e" stroke-width="3"/><rect x="20" y="10" width="${w-40}" height="10" fill="${roof}"/>`;
+  else if(kind==="cafe")g=`<rect x="20" y="${h*.3}" width="${w-40}" height="${h*.67}" fill="${wall}" stroke="#15110e" stroke-width="3"/><path d="M10 ${h*.32}L30 ${h*.08}H${w-30}L${w-10} ${h*.32}z" fill="${roof}" stroke="#15110e" stroke-width="3"/>${[0,1,2,3,4,5].map(i=>`<path d="M${20+i*(w-40)/6} ${h*.42}h${(w-40)/6}v14a${(w-40)/12} 10 0 0 1-${(w-40)/6} 0z" fill="${i%2?"#fff":roof}" stroke="#15110e" stroke-width="2"/>`).join("")}<rect x="${w/2-24}" y="${h*.62}" width="48" height="${h*.35}" fill="#5a3a26" stroke="#15110e" stroke-width="3"/><rect x="40" y="${h*.6}" width="58" height="44" fill="#ffe7a8" stroke="#15110e" stroke-width="3"/><rect x="${w-98}" y="${h*.6}" width="58" height="44" fill="#ffe7a8" stroke="#15110e" stroke-width="3"/>`;
+  else g=`<rect x="20" y="${h*.22}" width="${w-40}" height="${h*.75}" fill="${wall}" stroke="#15110e" stroke-width="3"/><rect x="14" y="${h*.12}" width="${w-28}" height="${h*.16}" fill="${roof}" stroke="#15110e" stroke-width="3"/><rect x="36" y="${h*.42}" width="${w-72}" height="${h*.5}" fill="#bfe3f4" stroke="#15110e" stroke-width="3"/><line x1="${w/2}" y1="${h*.42}" x2="${w/2}" y2="${h*.92}" stroke="#15110e" stroke-width="3"/>`;
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><ellipse cx="${w/2}" cy="${h-3}" rx="${w/2}" ry="8" fill="#0002"/>${g}</svg>`;
+}
+LM.forEach(L=>{
+  if(L.id!=="home"){const dx=L.x-HOME.x,dy=L.y-HOME.y,len=Math.hypot(dx,dy);const p=document.createElement("span");p.className="path";Object.assign(p.style,{left:HOME.x+"px",top:(HOME.y-28)+"px",width:len+"px",height:"56px",transformOrigin:"0 50%",transform:`rotate(${Math.atan2(dy,dx)}rad)`});world.appendChild(p)}
+});
+LM.forEach(L=>{const el=document.createElement("div");el.className="lm "+(L.id==="home"?"home":"");Object.assign(el.style,{left:(L.x-L.w/2)+"px",top:(L.y-L.h)+"px",width:L.w+"px",height:L.h+"px",zIndex:Math.round(L.y)});el.innerHTML=building(L)+`<span class="sign dot"></span>`;el.querySelector(".sign").textContent=L.name;world.appendChild(el)});
+const nearLM=(x,y)=>LM.some(L=>Math.hypot(x-L.x,y-(L.y-L.h/2))<Math.max(L.w,L.h)*.75);
 const DECO={
  bush:[160,118,`<svg viewBox="0 0 160 118"><ellipse cx="80" cy="112" rx="70" ry="7" fill="#0002"/><circle cx="48" cy="72" r="40" fill="#4f9a3e"/><circle cx="110" cy="70" r="42" fill="#4f9a3e"/><circle cx="80" cy="46" r="44" fill="#62b04c"/><circle cx="66" cy="34" r="12" fill="#fff" opacity=".18"/><path d="M12 80q68 50 136 0v34H12z" fill="#3f8531"/><circle cx="54" cy="58" r="4" fill="#e2493a"/><circle cx="104" cy="50" r="4" fill="#e2493a"/></svg>`],
  tree:[190,250,`<svg viewBox="0 0 190 250"><ellipse cx="95" cy="244" rx="66" ry="8" fill="#0002"/><rect x="80" y="140" width="30" height="106" rx="8" fill="#8a5a36"/><rect x="84" y="150" width="6" height="90" fill="#fff" opacity=".15"/><circle cx="60" cy="110" r="54" fill="#3d8a3a"/><circle cx="130" cy="108" r="54" fill="#3d8a3a"/><circle cx="95" cy="66" r="62" fill="#4fa046"/><circle cx="76" cy="46" r="16" fill="#fff" opacity=".16"/></svg>`],
@@ -231,6 +276,7 @@ const decoList=[];
 const plan={tree:22,bush:46,grass:60,rock:16,flower:70};
 for(const k in plan)for(let n=0;n<plan[k];n++){
   const [w,h,svg]=DECO[k],x=rnd()*(WW-w),y=rnd()*(WH-h);
+  if(nearLM(x+w/2,y+h/2))continue;
   const el=document.createElement("div");el.className="deco";
   Object.assign(el.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px",zIndex:k==="flower"?1:Math.round(y+h)});
   el.innerHTML=svg;world.appendChild(el);decoList.push(el);
@@ -245,12 +291,13 @@ const bots=DATA.map((d,i)=>{
   return b;
 });
 function bounds(){return{w:WW-80,top:20,h:WH-110}}
-function place(){bots.forEach(b=>{let x,y;do{x=40+Math.random()*(WW-160);y=40+Math.random()*(WH-180)}while(Math.hypot(x-WW/2,y-WH/2)<520);b.x=x;b.y=y;pick(b)});}
+const habOf=b=>LM.find(L=>L.id===DATA[b.i].hab)||HOME;
+function place(){bots.forEach(b=>{const L=habOf(b);const a=Math.random()*Math.PI*2,r=170+Math.random()*190;b.x=Math.max(10,Math.min(WW-90,L.x+Math.cos(a)*r-39));b.y=Math.max(10,Math.min(WH-120,L.y-40+Math.sin(a)*r*.8-90));pick(b)});}
 function pick(b){const a=Math.random()*Math.PI*2,sp=.3+Math.random()*.45;b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp*.7;b.wait=80+Math.random()*200}
 /* カメラ（ドラッグ・ホイール・矢印キーで原っぱを見て回る） */
 const cam={x:0,y:0};let dragged=false,camReady=false;
 function clampCam(){cam.x=Math.max(0,Math.min(WW-field.clientWidth,cam.x));cam.y=Math.max(0,Math.min(WH-field.clientHeight,cam.y))}
-function center(){cam.x=(WW-field.clientWidth)/2;cam.y=(WH-field.clientHeight)/2;clampCam()}
+function center(){cam.x=HOME.x-field.clientWidth/2;cam.y=HOME.y-90-field.clientHeight/2;clampCam()}
 let ds=null;
 field.addEventListener("pointerdown",e=>{if(e.button!==0)return;ds={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,id:e.pointerId,on:false};dragged=false});
 field.addEventListener("pointermove",e=>{
@@ -264,7 +311,12 @@ field.addEventListener("pointerup",endDrag);field.addEventListener("pointercance
 field.addEventListener("wheel",e=>{e.preventDefault();cam.x+=e.deltaX;cam.y+=e.deltaY;clampCam()},{passive:false});
 field.addEventListener("keydown",e=>{const m={ArrowLeft:[-90,0],ArrowRight:[90,0],ArrowUp:[0,-90],ArrowDown:[0,90]}[e.key];if(m&&!cur&&e.target===field){e.preventDefault();cam.x+=m[0];cam.y+=m[1];clampCam()}});
 document.getElementById("home").addEventListener("click",center);
+const startEl=document.getElementById("start");
+document.getElementById("go").addEventListener("click",()=>{startEl.hidden=true;field.focus({preventScroll:true})});
+document.getElementById("toZ").addEventListener("click",()=>{startEl.hidden=true;go("zukan",true)});
+startEl.addEventListener("pointerdown",e=>e.stopPropagation());startEl.addEventListener("wheel",e=>e.stopPropagation());
 const mini=document.getElementById("mini"),mv=document.getElementById("mv"),MS=156/WW;
+LM.forEach(L=>{const q=document.createElement("span");q.className="lmd "+(L.id==="home"?"home":"");q.style.left=L.x*MS+"px";q.style.top=(L.y-L.h/2)*MS+"px";mini.appendChild(q)});
 const dots=bots.map(()=>{const s=document.createElement("span");s.className="p";s.hidden=true;mini.appendChild(s);return s});
 let placed=false;
 const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -281,6 +333,7 @@ function tick(){
     if(!b.stop&&!still){
       if(--b.wait<0){if(Math.random()<.3){b.vx=0;b.vy=0;b.wait=40+Math.random()*60}else pick(b)}
       b.x+=b.vx;b.y+=b.vy;
+      {const L=habOf(b),dx=L.x-(b.x+39),dy=(L.y-60)-(b.y+90),dd=Math.hypot(dx,dy);if(dd>420){b.vx=dx/dd*.5;b.vy=dy/dd*.5;b.wait=90}}
       if(b.x<0||b.x>B.w){b.vx*=-1;b.x=Math.max(0,Math.min(B.w,b.x))}
       if(b.y<B.top||b.y>B.h){b.vy*=-1;b.y=Math.max(B.top,Math.min(B.h,b.y))}
       b.el.classList.toggle("left",b.vx<0);
@@ -351,7 +404,7 @@ function go(name,push){
   if(cur)close();
   field.hidden=z;pz.hidden=!z;
   tF.setAttribute("aria-selected",String(!z));tZ.setAttribute("aria-selected",String(z));
-  if(push)history.replaceState(null,"",z?"#zukan":"#field");
+  if(push)try{history.replaceState(null,"",z?"#zukan":"#field")}catch(_){}
   window.scrollTo(0,0);
 }
 tF.addEventListener("click",()=>go("field",true));
