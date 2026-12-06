@@ -124,6 +124,14 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .kun:hover .bub,.kun:focus-visible .bub{opacity:1}
 .kun:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .kun.got .bub{opacity:1;background:var(--red);color:#fff;border-color:var(--red)}
+.kun.w-slow .body{animation-duration:1s}
+.kun.w-bouncy .body{animation:hopHi .3s ease-out infinite alternate}
+.kun.w-dash .body{animation-duration:.16s}
+.kun.w-wobble .body{animation:sway .8s ease-in-out infinite alternate}
+.kun.w-straight .body{animation:march .4s steps(2) infinite}
+@keyframes hopHi{from{transform:translateY(0) scaleY(.94)}to{transform:translateY(-22px) scaleY(1.03)}}
+@keyframes sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg) translateY(-4px)}}
+@keyframes march{50%{transform:translateY(-5px)}}
 @keyframes hop{from{transform:translateY(0) scaleY(1)}to{transform:translateY(-9px) scaleY(.97)}}
 .hint{transition:opacity .6s;position:absolute;left:12px;top:12px;right:12px;width:fit-content;max-width:calc(100% - 24px);background:#fffd;color:#2b1d14;border-radius:10px;padding:4px 12px;font-size:14px;z-index:5;pointer-events:none}
 </style>
@@ -252,12 +260,12 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 {
 /* ここを差し替える。項目：name date price place(買った所) where(飲んだ所) temp cry(鳴き声) eco(味の感想) bg(背景) img(写真) タグ：imm=没入度(1ただの水分補給 2ちょっと落ち着く 3ひと息つける 4気分が変わる 5完全に浸れる)。img に写真のファイル名（例: "photos/can1.png"）を入れると、絵の代わりに写真が歩く */
 const DATA=[
- {name:"Mt.RAINIER カフェラッテ",kind:"cup",c1:"#c9a77c",c2:"#2f6b3f",img:"images/rainier.png",rooms:["lawson","home"],hab:"lawson",date:"12/4 17:15",price:"214円",place:"近所のローソン",where:"おばあちゃんの家のこたつ",temp:"アイス",cry:"CAFFÈ LATTE。",eco:"甘くて苦味はほとんどない。酸っぱさがなくて好きな味。",bg:"インフル明け初めて飲んだコーヒー。私は今、パソコン作業をしている。内容はコーヒーのアーカイブサイトの制作だ。",imm:3},
- {name:"スターバックス カフェラテ",kind:"cup",c1:"#e9b77a",c2:"#1e5a3c",img:"images/starbucks.png",rooms:["lawson","home"],hab:"lawson",date:"12/4 18:14",price:"248円",place:"近所のローソン",where:"おばあちゃんの家のこたつ",temp:"アイス",cry:"Caffè Latte。",eco:"ほろ苦い。酸っぱさはなし。",bg:"ストローが緑だからスタバに来たみたいな感じがしてワクワクする。なんかでも味変。",imm:4},
- {name:"猿田彦コーヒー カフェラテ",kind:"cup",c1:"#d9a65e",c2:"#6b4226",img:"images/sarutahiko.png",rooms:["lawson","home"],hab:"lawson",date:"12/5 9:42",price:"248円",place:"近所のローソン",where:"おばあちゃんち",temp:"アイス",cry:"SARUTAHIKO COFFEE。",eco:"豆を感じる味。",bg:"朝ごはんを食べながら飲む。パッケージがマットな質感。",imm:2},
- {name:"マクドのアイスコーヒー",kind:"cup",c1:"#ffffff",c2:"#f2a71b",img:"images/mcdonalds.png",rooms:["avanti"],hab:"avanti",date:"12/5 15:41",price:"950円（セット価格）",place:"アバンティ京都",where:"アバンティ京都のフードコート、帰りの電車",temp:"アイス",cry:"……（Mのマークだけで語る）",eco:"可もなく不可もない美味しさ。",bg:"彼氏と彼氏の友達と食べた。バイト前に急いで食べたセットのコーヒー。実際にはなかった、だから帰りの電車で飲みながら帰った。",imm:1},
- {name:"明治 おいしいミルクコーヒー",kind:"pack",c1:"#f3ece0",c2:"#b49a74",img:"images/meiji.png",rooms:["yutaka"],hab:"yutaka",date:"12/6 10:34",price:"？？？円",place:"近所のドラッグユタカ",where:"リビング",temp:"アイス",cry:"ミルクひきたつ、やさしい甘み。",eco:"これはコーヒーではないけど、おいしい。あれなんか味変わりました？",bg:"おいしいミルクコーヒーは前期すごくハマって毎日飲んでいた。",imm:2},
- {name:"コメダのソフトクリームのせアイスコーヒー",kind:"mug",c1:"#e8e3dc",c2:"#4a2412",img:"images/komeda.png",rooms:["komeda"],hab:"komeda",date:"12/6 12:52",price:"700円",place:"コメダ珈琲 京都駅八条口店",where:"コメダ珈琲 京都駅八条口店",temp:"アイス",cry:"……（ソフトクリームがゆれている）",eco:"少し酸っぱい。ソフトクリームと混ざって甘くなる。",bg:"彼氏とコメダに行って二人並んで作業をしながら飲んだ。コメダでする作業はちょっと捗った。",imm:4}
+ {name:"Mt.RAINIER カフェラッテ",kind:"cup",c1:"#c9a77c",c2:"#2f6b3f",img:"images/rainier.png",walk:"slow",rooms:["lawson","home"],hab:"lawson",date:"12/4 17:15",price:"214円",place:"近所のローソン",where:"おばあちゃんの家のこたつ",temp:"アイス",cry:"CAFFÈ LATTE。",eco:"甘くて苦味はほとんどない。酸っぱさがなくて好きな味。",bg:"インフル明け初めて飲んだコーヒー。私は今、パソコン作業をしている。内容はコーヒーのアーカイブサイトの制作だ。",imm:3},
+ {name:"スターバックス カフェラテ",kind:"cup",c1:"#e9b77a",c2:"#1e5a3c",img:"images/starbucks.png",walk:"bouncy",rooms:["lawson","home"],hab:"lawson",date:"12/4 18:14",price:"248円",place:"近所のローソン",where:"おばあちゃんの家のこたつ",temp:"アイス",cry:"Caffè Latte。",eco:"ほろ苦い。酸っぱさはなし。",bg:"ストローが緑だからスタバに来たみたいな感じがしてワクワクする。なんかでも味変。",imm:4},
+ {name:"猿田彦コーヒー カフェラテ",kind:"cup",c1:"#d9a65e",c2:"#6b4226",img:"images/sarutahiko.png",walk:"straight",rooms:["lawson","home"],hab:"lawson",date:"12/5 9:42",price:"248円",place:"近所のローソン",where:"おばあちゃんち",temp:"アイス",cry:"SARUTAHIKO COFFEE。",eco:"豆を感じる味。",bg:"朝ごはんを食べながら飲む。パッケージがマットな質感。",imm:2},
+ {name:"マクドのアイスコーヒー",kind:"cup",c1:"#ffffff",c2:"#f2a71b",img:"images/mcdonalds.png",walk:"dash",rooms:["avanti"],hab:"avanti",date:"12/5 15:41",price:"950円（セット価格）",place:"アバンティ京都",where:"アバンティ京都のフードコート、帰りの電車",temp:"アイス",cry:"……（Mのマークだけで語る）",eco:"可もなく不可もない美味しさ。",bg:"彼氏と彼氏の友達と食べた。バイト前に急いで食べたセットのコーヒー。実際にはなかった、だから帰りの電車で飲みながら帰った。",imm:1},
+ {name:"明治 おいしいミルクコーヒー",kind:"pack",c1:"#f3ece0",c2:"#b49a74",img:"images/meiji.png",walk:"wobble",rooms:["yutaka"],hab:"yutaka",date:"12/6 10:34",price:"？？？円",place:"近所のドラッグユタカ",where:"リビング",temp:"アイス",cry:"ミルクひきたつ、やさしい甘み。",eco:"これはコーヒーではないけど、おいしい。あれなんか味変わりました？",bg:"おいしいミルクコーヒーは前期すごくハマって毎日飲んでいた。",imm:2},
+ {name:"コメダのソフトクリームのせアイスコーヒー",kind:"mug",c1:"#e8e3dc",c2:"#4a2412",img:"images/komeda.png",walk:"buddy",rooms:["komeda"],hab:"komeda",date:"12/6 12:52",price:"700円",place:"コメダ珈琲 京都駅八条口店",where:"コメダ珈琲 京都駅八条口店",temp:"アイス",cry:"……（ソフトクリームがゆれている）",eco:"少し酸っぱい。ソフトクリームと混ざって甘くなる。",bg:"彼氏とコメダに行って二人並んで作業をしながら飲んだ。コメダでする作業はちょっと捗った。",imm:4}
 ];
 const KEY="yasei-coffee-found-v2";
 let found=new Set(),openAll=false;
@@ -392,7 +400,7 @@ for(const k in plan)for(let n=0;n<plan[k];n++){
   el.innerHTML=svg;world.appendChild(el);decoList.push(el);
 }
 const bots=DATA.map((d,i)=>{
-  const el=document.createElement("button");el.className="kun";el.type="button";
+  const el=document.createElement("button");el.className="kun w-"+(d.walk||"normal");el.type="button";
   el.setAttribute("aria-label",d.name+"に話しかける");
   el.innerHTML=`<span class="shadow"></span><span class="body" style="display:block;position:relative">${pic(d)}</span><span class="bub dot">${found.has(i)?esc(d.name):"？？？"}</span>`;
   const b={el,i,x:0,y:0,vx:0,vy:0,wait:0,stop:false};
@@ -447,18 +455,27 @@ function tick(){
   for(const b of bots){
     if(!b.out)continue;
     if(!b.stop&&!still){
+      const W=DATA[b.i].walk||"normal",SP={slow:.25,bouncy:.75,straight:.5,dash:1.5,wobble:.38,buddy:.6,normal:.5}[W];
+      if(W==="buddy"){const pal=bots.filter(o=>o.out&&o!==b).sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y))[0];if(pal&&b.wait<=0)b.tgt={x:pal.x+(pal.x<b.x?70:-70),y:pal.y+4}}
       if(b.wait>0){b.wait--;b.vx=0;b.vy=0}
       else{
-        if(!b.tgt){const L=Math.random()<.7?LM[Math.floor(Math.random()*LM.length)]:{x:80+Math.random()*(WW-160),y:150+Math.random()*(WH-200)};b.tgt={x:L.x-39+(Math.random()-.5)*160,y:L.y-60+(Math.random()-.5)*60};b.sp=.45+Math.random()*.35}
+        if(!b.tgt){let L;
+          if(W==="slow"&&Math.random()<.7)L=HOME;
+          else if(W==="dash"||Math.random()<.3)L={x:80+Math.random()*(WW-160),y:150+Math.random()*(WH-200)};
+          else L=LM[Math.floor(Math.random()*LM.length)];
+          b.tgt={x:L.x-39+(Math.random()-.5)*160,y:L.y-60+(Math.random()-.5)*60}}
         const dx=b.tgt.x-b.x,dy=b.tgt.y-b.y,dd=Math.hypot(dx,dy);
-        if(dd<6){b.tgt=null;b.wait=120+Math.random()*240;b.vx=0;b.vy=0}else{b.vx=dx/dd*b.sp;b.vy=dy/dd*b.sp}
+        if(dd<6){b.tgt=null;b.vx=0;b.vy=0;b.wait=W==="slow"?300+Math.random()*400:W==="dash"?10+Math.random()*40:W==="buddy"?40:120+Math.random()*200}
+        else if(W==="straight"){if(Math.abs(dx)>3){b.vx=Math.sign(dx)*SP;b.vy=0}else{b.vx=0;b.vy=Math.sign(dy)*SP}}
+        else{b.vx=dx/dd*SP;b.vy=dy/dd*SP;if(W==="dash"&&Math.random()<.01){b.tgt=null}}
       }
       b.x+=b.vx;b.y+=b.vy;
       b.x=Math.max(0,Math.min(B.w,b.x));b.y=Math.max(B.top,Math.min(B.h,b.y));
       if(b.vx)b.el.classList.toggle("left",b.vx<0);
       b.el.classList.toggle("stop",b.vx===0&&b.vy===0);
     }
-    b.el.style.transform=`translate(${b.x}px,${b.y}px)`;b.el.style.zIndex=Math.round(b.y+100);
+    b.ph=(b.ph||0)+.06;const wob=DATA[b.i].walk==="wobble"&&(b.vx||b.vy)?Math.sin(b.ph)*16:0;
+    b.el.style.transform=`translate(${b.x+wob*(b.vy?1:0)}px,${b.y+wob*(b.vx?1:0)}px)`;b.el.style.zIndex=Math.round(b.y+100);
   }
   requestAnimationFrame(tick);
 }
@@ -482,6 +499,7 @@ nextB.addEventListener("click",()=>{
 document.getElementById("bye").addEventListener("click",close);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur)close()});
 const grid=document.getElementById("grid"),allB=document.getElementById("all");
+const WALK={slow:"のんびり。すぐこたつに帰りたがる",bouncy:"スキップしながらはねまわる",straight:"道をきっちりまっすぐ曲がる",dash:"いつもせかせか急いでいる",wobble:"ふらふら、ゆらゆら歩く",buddy:"だれかのとなりを並んで歩く"};
 const IMM=["","ただの水分補給","ちょっと落ち着く","ひと息つける","気分が変わる","完全に浸れる"];
 const AX=[];
 const tagsOf=(d,k)=>[].concat(d[k]||[]);
@@ -508,7 +526,7 @@ function render(keep){
   let list=DATA.map((d,i)=>({d,i})).filter(({d,i})=>!filtering||((openAll||found.has(i))&&match(d)));
   if(sortBy!=="no")list.sort((a,b)=>sortBy==="imm"?b.d.imm-a.d.imm:a.d.imm-b.d.imm);
   grid.innerHTML=list.map(({d,i})=>{const s=openAll||found.has(i);const no=String(i+1).padStart(3,"0");
-    return `<article class="card ${s?"":"no"}"><div class="pic">${pic(d)}</div><span class="no-n dot">No.${no}</span><h3>${s?esc(d.name):"？？？"}</h3>${s?`<dl><dt>鳴き声</dt><dd class="cry">「${esc(d.cry)}」</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>背景</dt><dd>${esc(d.bg)}</dd><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>飲んだ所</dt><dd>${esc(d.where)}・${esc(d.temp)}</dd><dt>捕獲</dt><dd>${esc(d.date)}・<span class="price">${esc(d.price)}</span></dd></dl>${tagHtml(d)}`:`<dl><dt>生息地</dt><dd>まだ話しかけていない</dd></dl>`}</article>`}).join("");
+    return `<article class="card ${s?"":"no"}"><div class="pic">${pic(d)}</div><span class="no-n dot">No.${no}</span><h3>${s?esc(d.name):"？？？"}</h3>${s?`<dl><dt>鳴き声</dt><dd class="cry">「${esc(d.cry)}」</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>背景</dt><dd>${esc(d.bg)}</dd><dt>歩き方</dt><dd>${WALK[d.walk]||"ふつう"}</dd><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>飲んだ所</dt><dd>${esc(d.where)}・${esc(d.temp)}</dd><dt>捕獲</dt><dd>${esc(d.date)}・<span class="price">${esc(d.price)}</span></dd></dl>${tagHtml(d)}`:`<dl><dt>生息地</dt><dd>まだ話しかけていない</dd></dl>`}</article>`}).join("");
   document.getElementById("empty").hidden=list.length>0;
   if(!keep)buildFilters();
   document.getElementById("count").textContent=`${found.size}/${DATA.length}`;
