@@ -212,6 +212,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .chip{min-height:36px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--line);font-size:14px;font-weight:500;background:var(--bg)}
 .chip[aria-pressed=true]{background:var(--brown);border-color:var(--brown);color:#fff}
 .ftools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.frow input{flex:1;min-width:12em;font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:0 12px}
 .ftools select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:0 10px}
 .clear{min-height:36px;font-size:14px;padding:4px 12px}
 .tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
@@ -245,7 +246,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
       <button id="all">図鑑をぜんぶひらく</button>
     </div>
     <div class="filters" id="filters"></div>
-    <p class="empty" id="empty" hidden>この組み合わせのコーヒーは、まだ見つかっていません。</p>
+    <p class="empty" id="empty" hidden>この条件のコーヒーは、まだ見つかっていません（見つけていないコーヒーは「図鑑をぜんぶひらく」で探せます）。</p>
     <div class="grid" id="grid"></div>
   </div>
 </section>
@@ -576,25 +577,28 @@ const IMM=["","ただの水分補給","ちょっと落ち着く","ひと息つ�
 const AX=[];
 const tagsOf=(d,k)=>[].concat(d[k]||[]);
 const meter=n=>`<span class="imm" aria-label="没入度 ${n} / 5">${[1,2,3,4,5].map(k=>`<i class="${k<=n?"on":""}"></i>`).join("")}</span>`;
-const sel={};let sortBy="no";
+const sel={};let sortBy="no",qw="";
 function buildFilters(){
   const f=document.getElementById("filters");
   f.innerHTML=AX.map(([k,l])=>{const vals=[...new Set(DATA.flatMap(d=>tagsOf(d,k)))];
     return `<div class="frow"><b>${l}</b>${vals.map(v=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!(sel[k]&&sel[k].has(v))}">${esc(v)}</button>`).join("")}</div>`}).join("")
    +`<div class="frow"><b>没入度</b>${[1,2,3,4,5].map(n=>`<button class="chip" data-k="imm" data-v="${n}" aria-pressed="${!!(sel.imm&&sel.imm.has(String(n)))}">${IMM[n]}</button>`).join("")}</div>
+   <div class="frow"><b>さがす</b><input id="q" type="search" placeholder="ことばで検索（例：彼氏、甘い、こたつ）" autocomplete="off"></div>
    <div class="ftools"><label>ならべかた <select id="sort"><option value="no">番号順</option><option value="imm">没入度が高い順</option><option value="imm-">没入度が低い順</option></select></label><button class="clear" id="clr">しぼりこみを解除</button></div>`;
-  document.getElementById("sort").value=sortBy;
+  document.getElementById("sort").value=sortBy;document.getElementById("q").value=qw;
 }
 document.getElementById("filters").addEventListener("click",e=>{
   const c=e.target.closest(".chip");
   if(c){const k=c.dataset.k,v=c.dataset.v;(sel[k]=sel[k]||new Set());sel[k].has(v)?sel[k].delete(v):sel[k].add(v);if(!sel[k].size)delete sel[k];c.setAttribute("aria-pressed",String(!!(sel[k]&&sel[k].has(v))));render(true);return}
-  if(e.target.id==="clr"){for(const k in sel)delete sel[k];buildFilters();render(true)}
+  if(e.target.id==="clr"){for(const k in sel)delete sel[k];qw="";buildFilters();render(true)}
 });
+document.getElementById("filters").addEventListener("input",e=>{if(e.target.id==="q"){qw=e.target.value.trim();render(true)}});
 document.getElementById("filters").addEventListener("change",e=>{if(e.target.id==="sort"){sortBy=e.target.value;render(true)}});
-const match=d=>Object.entries(sel).every(([k,set])=>k==="imm"?set.has(String(d.imm)):tagsOf(d,k).some(v=>set.has(v)));
+const hay=d=>[d.name,d.cry,d.eco,d.bg,d.place,d.where,d.temp,d.date,d.price,IMM[d.imm],WALK[d.walk]||""].join(" ");
+const match=d=>(!qw||qw.split(/[\s　]+/).every(w=>hay(d).includes(w)))&&Object.entries(sel).every(([k,set])=>k==="imm"?set.has(String(d.imm)):tagsOf(d,k).some(v=>set.has(v)));
 const tagHtml=d=>`<div class="tags"><span class="tag imm-t">${IMM[d.imm]}</span></div>`;
 function render(keep){
-  const filtering=Object.keys(sel).length>0;
+  const filtering=Object.keys(sel).length>0||!!qw;
   let list=DATA.map((d,i)=>({d,i})).filter(({d,i})=>!filtering||((openAll||found.has(i))&&match(d)));
   if(sortBy!=="no")list.sort((a,b)=>sortBy==="imm"?b.d.imm-a.d.imm:a.d.imm-b.d.imm);
   grid.innerHTML=list.map(({d,i})=>{const s=openAll||found.has(i);const no=String(i+1).padStart(3,"0");
