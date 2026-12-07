@@ -137,6 +137,10 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .kun:hover .bub,.kun:focus-visible .bub{opacity:1}
 .kun:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .kun.got .bub{opacity:1;background:var(--red);color:#fff;border-color:var(--red)}
+.kun.w-proud .body{animation:march .5s steps(2) infinite}
+.kun.w-proud.stop .body{animation:ehen 1.4s ease-in-out infinite}
+.kun.w-proud.stop::before{content:"えっへん";position:absolute;left:58px;top:-6px;font-family:"DotGothic16",monospace;font-size:13px;background:#fff;color:#15110e;border:2px solid #15110e;border-radius:8px;padding:0 6px;white-space:nowrap}
+@keyframes ehen{0%,100%{transform:scaleY(1)}40%,60%{transform:scaleY(1.12) translateY(-3px)}}
 .kun.w-grand svg{width:101px;height:130px;margin-top:-30px;margin-left:-12px}
 .kun.w-grand .body{animation:hop 1.1s ease-in-out infinite alternate}
 .kun.w-drive .body{animation:none}
@@ -323,7 +327,7 @@ const DATA=[
  {name:"明治 おいしいミルクコーヒー",kind:"pack",c1:"#f3ece0",c2:"#b49a74",img:"images/meiji.png",walk:"wobble",rooms:["yutaka"],hab:"yutaka",date:"12/6 10:34",price:"？？？円",place:"近所のドラッグユタカ",where:"リビング",temp:"アイス",cry:"ミルクひきたつ、やさしい甘み。",eco:"これはコーヒーではないけど、おいしい。あれなんか味変わりました？",bg:"おいしいミルクコーヒーは前期すごくハマって毎日飲んでいた。",imm:2},
  {name:"コメダのソフトクリームのせアイスコーヒー",kind:"mug",c1:"#e8e3dc",c2:"#4a2412",img:"images/komeda.png",walk:"buddy",rooms:["komeda"],hab:"komeda",date:"12/6 12:52",price:"700円",place:"コメダ珈琲 京都駅八条口店",where:"コメダ珈琲 京都駅八条口店",temp:"アイス",cry:"逆写真詐欺です！",eco:"少し酸っぱい。ソフトクリームと混ざって甘くなる。",bg:"彼氏とコメダに行って二人並んで作業をしながら飲んだ。コメダでする作業はちょっと捗った。",imm:4},
  {name:"スターバックス アーモンドミルクラテ",kind:"cup",c1:"#ffffff",c2:"#1e5a3c",img:"images/almond.png",walk:"grand",rooms:["katata","myroom"],hab:"katata",date:"12/6 17:28",price:"569円",place:"堅田のスターバックス",where:"自分の部屋",temp:"ホット",cry:"ALMOND MILK",eco:"後味がアーモンドミルクの味がしておいしい。飲みやすい。",bg:"800円分のスタバチケットがあるからと、父が連れてってくれた。そしたら、ワンドリンクで800円やった。カスタムをしまくって、ベンティのめっちゃでかいコーヒーになってしまった。",imm:4},
- {name:"バーガーキングのアイスコーヒー",kind:"cup",c1:"#ffffff",c2:"#d62300",img:"images/burgerking.png",walk:"shy",rooms:["otsukyo"],hab:"otsukyo",date:"12/7 11:57",price:"870円（セット価格）",place:"ブランチ大津京",where:"ブランチ大津京",temp:"アイス",cry:"……（赤いストローをゆらしている）",eco:"なんか舌に残る味。あんまり好みじゃない。飲み進めるうちに飲みやすく感じてきた。",bgbg:"母に「コーヒー飲めるようになったん？」と聞かれて、ちょっと誇らしい気持ちになった。",imm:1},
+ {name:"バーガーキングのアイスコーヒー",kind:"cup",c1:"#ffffff",c2:"#d62300",img:"images/burgerking.png",walk:"proud",rooms:["otsukyo"],hab:"otsukyo",date:"12/7 11:57",price:"870円（セット価格）",place:"ブランチ大津京",where:"ブランチ大津京",temp:"アイス",cry:"……（赤いストローをゆらしている）",eco:"なんか舌に残る味。あんまり好みじゃない。飲み進めるうちに飲みやすく感じてきた。",bgbg:"母に「コーヒー飲めるようになったん？」と聞かれて、ちょっと誇らしい気持ちになった。",imm:1},
  {name:"グリコ カフェオーレ たっぷりミルク",kind:"cup",c1:"#f3e6cf",c2:"#8a5a36",img:"images/cafeore.png",walk:"drive",rooms:["yutaka"],hab:"yutaka",date:"12/7 13:18",price:"不明（半額であることは確か）",place:"近所のドラッグユタカ",where:"車の中",temp:"アイス",cry:"カフェオーレでポジティブ",eco:"甘い。まるでバニラ。",bg:"おばあちゃんのお見舞いに行く時の車の中で飲んだ。この前に普通にコーヒーを飲んでいたので甘すぎる。",imm:2}
 ];
 const KEY="yasei-coffee-found-v2";
@@ -521,7 +525,7 @@ function tick(){
   for(const b of bots){
     if(!b.out)continue;
     if(!b.stop&&!still){
-      const W=DATA[b.i].walk||"normal",SP={grand:.3,shy:.55,drive:1.1,slow:.25,bouncy:.75,straight:.5,dash:1.5,wobble:.38,buddy:.6,normal:.5}[W];
+      const W=DATA[b.i].walk||"normal",SP={proud:.45,grand:.3,shy:.55,drive:1.1,slow:.25,bouncy:.75,straight:.5,dash:1.5,wobble:.38,buddy:.6,normal:.5}[W];
       if(W==="buddy"){const pal=bots.filter(o=>o.out&&o!==b).sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y))[0];if(pal&&b.wait<=0)b.tgt={x:pal.x+(pal.x<b.x?70:-70),y:pal.y+4}}
       if(W==="shy"){const nb=bots.filter(o=>o.out&&o!==b).find(o=>Math.hypot(o.x-b.x,o.y-b.y)<220);if(nb){const ax=b.x-nb.x,ay=b.y-nb.y,ad=Math.hypot(ax,ay)||1;b.tgt={x:b.x+ax/ad*260,y:b.y+ay/ad*200};b.wait=0}}
       if(b.wait>0){b.wait--;b.vx=0;b.vy=0}
@@ -567,7 +571,7 @@ nextB.addEventListener("click",()=>{
 document.getElementById("bye").addEventListener("click",close);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur)close()});
 const grid=document.getElementById("grid"),allB=document.getElementById("all");
-const WALK={grand:"ベンティなので、ゆっさゆっさ堂々と歩く",shy:"よそよそしく、ほかのコーヒーから距離をとる",drive:"車みたいに、すーっと遠くの建物まで移動する",slow:"のんびり。すぐこたつに帰りたがる",bouncy:"スキップしながらはねまわる",straight:"道をきっちりまっすぐ曲がる",dash:"いつもせかせか急いでいる",wobble:"ふらふら、ゆらゆら歩く",buddy:"だれかのとなりを並んで歩く"};
+const WALK={proud:"胸を張って得意げに歩き、ときどき止まってえっへんと伸びる",grand:"ベンティなので、ゆっさゆっさ堂々と歩く",shy:"よそよそしく、ほかのコーヒーから距離をとる",drive:"車みたいに、すーっと遠くの建物まで移動する",slow:"のんびり。すぐこたつに帰りたがる",bouncy:"スキップしながらはねまわる",straight:"道をきっちりまっすぐ曲がる",dash:"いつもせかせか急いでいる",wobble:"ふらふら、ゆらゆら歩く",buddy:"だれかのとなりを並んで歩く"};
 const IMM=["","ただの水分補給","ちょっと落ち着く","ひと息つける","気分が変わる","完全に浸れる"];
 const AX=[];
 const tagsOf=(d,k)=>[].concat(d[k]||[]);
