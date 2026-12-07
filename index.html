@@ -41,7 +41,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .top .in{display:flex;align-items:end;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
 .top h1{font-size:clamp(26px,3.6vw,36px);padding-bottom:12px}
 .top h1 small{display:block;font-size:13px;font-weight:500;color:var(--sub);margin-top:4px}
-.tabs{display:flex;gap:6px;overflow-x:auto}
+.tabs{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding-top:4px;scrollbar-width:none}
 .tab{flex:none;border-radius:14px 14px 0 0;border-bottom:0;min-width:96px;background:var(--sky);font-family:"DotGothic16",monospace;font-size:17px}
 .tab[aria-selected=true]{background:var(--bg);position:relative;top:2px;padding-bottom:12px}
 .tab .n{font-size:13px;margin-left:6px;opacity:.75}
@@ -462,10 +462,11 @@ const DECO={
 };
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const decoList=[];
-const plan={tree:22,bush:46,grass:60,rock:16,flower:70};
+const plan={tree:16,bush:34,grass:50,rock:12,flower:70};
 for(const k in plan)for(let n=0;n<plan[k];n++){
   const [w,h,svg]=DECO[k],x=rnd()*(WW-w),y=rnd()*(WH-h);
   if(nearLM(x+w/2,y+h/2))continue;
+  if(k!=="flower"&&LM.some(L=>{if(L.id==="home")return false;const px=x+w/2,py=y+h,ax=HOME.x,ay=HOME.y,bx=L.x,by=L.y,t=Math.max(0,Math.min(1,((px-ax)*(bx-ax)+(py-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2)));return Math.hypot(px-(ax+t*(bx-ax)),py-(ay+t*(by-ay)))<90}))continue;
   const el=document.createElement("div");el.className="deco";
   Object.assign(el.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px",zIndex:k==="flower"?1:Math.round(y+h)});
   el.innerHTML=svg;world.appendChild(el);decoList.push(el);
