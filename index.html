@@ -366,7 +366,7 @@ const WW=2600,WH=1800;
 field.tabIndex=0;
 /* 原っぱの小道と、かくれ場所（しげみ・木・草むら・岩） */
 const HOME={x:1300,y:1000};
-const LM=[
+const LM0=[
  {id:"home",name:"おばあちゃんち（こたつ）",x:1300,y:1000,w:250,h:200,roof:"#6b4a3a",wall:"#f3e6cf",kind:"home"},
  {id:"lawson",name:"近所のローソン",x:560,y:560,w:260,h:170,roof:"#3d6fb6",wall:"#f7f7f2",kind:"shop"},
  {id:"avanti",name:"アバンティ京都",x:2060,y:520,w:300,h:260,roof:"#8c8f96",wall:"#d9dbe0",kind:"mall"},
@@ -380,6 +380,8 @@ const LM=[
  {id:"univending",name:"大学の自販機",x:1760,y:1690,w:110,h:170,roof:"#d62300",wall:"#f4f4f4",kind:"vending",room:"vending"},
  {id:"unicafe",name:"大学のカフェ",x:1800,y:1180,w:250,h:190,roof:"#2b2b2b",wall:"#f4f1ea",kind:"cafe",sofa:"#4a4a4a"}
 ];
+/* コーヒーがかくれている（買った場所の）建物だけを原っぱに置く */
+const LM=LM0.filter(L=>DATA.some(d=>d.hab===L.id));
 function building(L){
   const {w,h,roof,wall,kind}=L;let g="";
   if(kind==="home")g=`<rect x="30" y="${h*.42}" width="${w-60}" height="${h*.55}" fill="${wall}" stroke="#15110e" stroke-width="3"/><path d="M10 ${h*.46}L${w/2} 8L${w-10} ${h*.46}z" fill="${roof}" stroke="#15110e" stroke-width="3"/><rect x="${w/2-22}" y="${h*.64}" width="44" height="${h*.33}" fill="#8a5a36" stroke="#15110e" stroke-width="3"/><rect x="48" y="${h*.55}" width="46" height="36" fill="#ffe7a8" stroke="#15110e" stroke-width="3"/><rect x="${w-94}" y="${h*.55}" width="46" height="36" fill="#ffe7a8" stroke="#15110e" stroke-width="3"/>`;
@@ -563,7 +565,7 @@ function tick(){
       else{
         if(!b.tgt){let L;
           if(W==="slow"&&Math.random()<.7)L=HOME;
-          else if(W==="work"){const F=LM.find(z=>z.id==="farm");L={x:F.x+(Math.random()-.5)*600,y:F.y-40+(Math.random()-.5)*160}}
+          else if(W==="work"){const F=LM0.find(z=>z.id==="farm");L={x:F.x+(Math.random()-.5)*600,y:F.y-40+(Math.random()-.5)*160}}
           else if(W==="drive")L=LM[Math.floor(Math.random()*LM.length)];
           else if(W==="chill"&&shade.length){const T=shade[Math.floor(Math.random()*shade.length)];L={x:T.x,y:T.y+70}}
           else if(W==="dash"||Math.random()<.3)L={x:80+Math.random()*(WW-160),y:150+Math.random()*(WH-200)};
@@ -606,7 +608,7 @@ nextB.addEventListener("click",()=>{
 document.getElementById("bye").addEventListener("click",close);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur)close()});
 const grid=document.getElementById("grid"),allB=document.getElementById("all");
-const WALK={work:"畑と行ったり来たりして、せっせと働く",sulky:"しぶしぶ、うつむいてとぼとぼ歩く",proud:"胸を張って得意げに歩き、ときどき止まってえっへんと伸びる",grand:"ベンティなので、ゆっさゆっさ堂々と歩く",shy:"よそよそしく、ほかのコーヒーから距離をとる",drive:"車みたいに、すーっと遠くの建物まで移動する",slow:"のんびり。すぐこたつに帰りたがる",bouncy:"スキップしながらはねまわる",straight:"道をきっちりまっすぐ曲がる",dash:"いつもせかせか急いでいる",wobble:"ふらふら、ゆらゆら歩く",buddy:"だれかのとなりを並んで歩く",tumble:"ときどき足がもつれて、ばしゃっところぶ",follow:"ころんだアメリカーノのあとを、そっとついて歩く",dot:"名前の「・」みたいに、ちょこ・ちょこ・止まりながら歩く",chill:"冷蔵庫で一週間待っていたので、ぷるぷるふるえながら木かげを選んで歩く"};
+const WALK={work:"畑と行ったり来たりして、せっせと働く",sulky:"しぶしぶ、うつむいてとぼとぼ歩く",proud:"胸を張って得意げに歩き、ときどき止まってえっへんと伸びる",grand:"ベンティなので、ゆっさゆっさ堂々と歩く",shy:"よそよそしく、ほかのコーヒーから距離をとる",drive:"車みたいに、すーっと遠くの建物まで移動する",slow:"のんびり。すぐ原っぱのまんなかに帰りたがる",bouncy:"スキップしながらはねまわる",straight:"道をきっちりまっすぐ曲がる",dash:"いつもせかせか急いでいる",wobble:"ふらふら、ゆらゆら歩く",buddy:"だれかのとなりを並んで歩く",tumble:"ときどき足がもつれて、ばしゃっところぶ",follow:"ころんだアメリカーノのあとを、そっとついて歩く",dot:"名前の「・」みたいに、ちょこ・ちょこ・止まりながら歩く",chill:"冷蔵庫で一週間待っていたので、ぷるぷるふるえながら木かげを選んで歩く"};
 const IMM=["","ただの水分補給","ちょっと落ち着く","ひと息つける","気分が変わる","完全に浸れる"];
 const AX=[];
 const tagsOf=(d,k)=>[].concat(d[k]||[]);
