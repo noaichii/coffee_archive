@@ -442,13 +442,13 @@ let roomEl=null,roomL=null;
 function enter(L){roomL=L;
   if(roomEl)roomEl.remove();
   const k=roomKind(L),R=ROOM[k];
-  const here=DATA.map((d,i)=>({d,i})).filter(({d})=>(d.rooms||[]).includes(L.id));
+  const all=DATA.map((d,i)=>({d,i})).filter(({d})=>(d.hab||(d.rooms||[])[0])===L.id),here=all.filter(({i})=>!found.has(i));
   const order=R.spots.map((_,n)=>n).sort(()=>Math.random()-.5);
   const hideAt={};here.forEach((h,n)=>hideAt[order[n]]=h);
   roomEl=document.createElement("div");roomEl.className="room";
   roomEl.innerHTML=`<div class="rst"><svg viewBox="0 0 1000 600" preserveAspectRatio="none" style="--rc:${L.roof};--sofa:${L.sofa||"#8c1f1f"}">${R.svg}</svg></div><div class="rbar"><div class="rname dot"></div><button class="out" type="button">そとにでる</button></div>`;
   const nm=roomEl.querySelector(".rname");let left=here.length;
-  const label=()=>{nm.innerHTML=`${esc(L.name)}<small>${here.length?(left?`コーヒーが ${left}ひき かくれている`:"ぜんぶ 見つけた！"):"コーヒーは いないみたい"}</small>`};label();
+  const label=()=>{nm.innerHTML=`${esc(L.name)}<small>${left?`コーヒーが ${left}ひき かくれている`:all.length?"ぜんぶ 見つけた！":"コーヒーは いないみたい"}</small>`};label();
   const st=roomEl.querySelector(".rst"),P=(v,t)=>v/t*100+"%";
   R.spots.forEach((sp,n)=>{
     const h=hideAt[n];let hidEl=null;
