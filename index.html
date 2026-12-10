@@ -148,6 +148,8 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .kun.w-grand .body{animation:hop 1.1s ease-in-out infinite alternate}
 .kun.w-drive .body{animation:none}
 .kun.w-shy .body{animation-duration:.4s}
+.kun.zzz .body{animation:none!important;transform:rotate(-12deg) translateY(3px);transition:transform .4s}
+.kun.zzz::after{content:"Zzz";position:absolute;left:54px;top:-4px;font-family:"DotGothic16",monospace;font-size:14px;color:#3d6fb6;background:#fff;border:2px solid #15110e;border-radius:8px;padding:0 6px;white-space:nowrap}
 .kun.fall .body{animation:none!important;transform:rotate(85deg) translate(14px,-6px);transition:transform .25s}
 .kun.fall::after{content:"ばしゃっ";position:absolute;left:54px;top:30px;font-family:"DotGothic16",monospace;font-size:13px;color:#5a3a26;background:#fff;border:2px solid #15110e;border-radius:8px;padding:0 6px;white-space:nowrap}
 .kun.w-chill .body{animation:shiver .12s linear infinite alternate}
@@ -343,7 +345,8 @@ const DATA=[
  {name:"ローソン カフェラテ",kind:"cup",c1:"#c9a77c",c2:"#e2493a",img:"images/lawsonlatte.png",walk:"chill",rooms:["lawson","home"],hab:"lawson",date:"12/8 20:12",price:"201円",place:"近所のローソン",where:"おばあちゃんち",temp:"アイス",cry:"要冷蔵（10℃以下）",eco:"ちょっと甘い？もうちょい苦いのも飲みたい。",bg:"先週買っておいたコーヒー。16日までに飲まないといけないので今日はこれを選んだ。",imm:2},
  {name:"大学のカフェのアメリカーノ",kind:"cup",c1:"#f4f1ea",c2:"#15110e",img:"images/americano2.png",walk:"tumble",rooms:["unicafe"],hab:"unicafe",date:"12/9 11:00",price:"160円",place:"大学のカフェ",where:"M42",temp:"ホット",cry:"A",eco:"え！普通のコーヒーより美味しい！",bg:"友達はアメリカーノのアイスを飲んでいた。アメリカーノは、エスプレッソを水で薄めているらしくて普通のコーヒーより濃いらしい。",imm:4},
  {name:"大学のカフェのアメリカーノ（おわびの一杯）",kind:"cup",c1:"#f4f1ea",c2:"#15110e",img:"images/americano1.png",walk:"follow",rooms:["unicafe"],hab:"unicafe",date:"12/9 13:40",price:"0円",place:"大学のカフェ",where:"M42",temp:"ホット",cry:"A Ⓖ",eco:"より美味しい気がする！",bg:"友達が私のアメリカーノを床にぶちまけちゃったらしい！新しく買ってきてくれた嬉しい♡",imm:5},
- {name:"DOUTOR コーヒー香るカフェ・オ・レ",kind:"cup",c1:"#8a6a48",c2:"#f0c04a",img:"images/doutor.png",walk:"dot",rooms:["lawson","home"],hab:"lawson",date:"12/9 19:45",price:"265円",place:"近所のローソン",where:"おばあちゃんち",temp:"アイス",cry:"ドトールオリジナルブレンド",eco:"あ、美味しい。程よく甘いけど、今日アメリカーノ飲んでたせいで甘く感じる。",bg:"ストローが茶色のやつは初めてかも。嬉しい。あと名前に・が多すぎない？",imm:3}
+ {name:"DOUTOR コーヒー香るカフェ・オ・レ",kind:"cup",c1:"#8a6a48",c2:"#f0c04a",img:"images/doutor.png",walk:"dot",rooms:["lawson","home"],hab:"lawson",date:"12/9 19:45",price:"265円",place:"近所のローソン",where:"おばあちゃんち",temp:"アイス",cry:"ドトールオリジナルブレンド",eco:"あ、美味しい。程よく甘いけど、今日アメリカーノ飲んでたせいで甘く感じる。",bg:"ストローが茶色のやつは初めてかも。嬉しい。あと名前に・が多すぎない？",imm:3},
+ {name:"大学のカフェのアメリカーノ（ねむけざましの一杯）",kind:"cup",c1:"#f4f1ea",c2:"#15110e",img:"images/americano3.png",walk:"sleepy",rooms:["unicafe"],hab:"unicafe",date:"12/10 10:47",price:"160円",place:"大学のカフェ",where:"NA102",temp:"ホット",cry:"朝から眠たすぎるねん！",eco:"焼き芋みたいな味がする。",bg:"１限からの授業であまりにも眠たすぎて買った。体がカフェインを求めている。",imm:3}
 ];
 const KEY="yasei-coffee-found-v2";
 let found=new Set(),openAll=false;
@@ -557,7 +560,7 @@ function tick(){
   for(const b of bots){
     if(!b.out)continue;
     if(!b.stop&&!still){
-      const W=DATA[b.i].walk||"normal",SP={tumble:.5,follow:.55,dot:.5,chill:.4,work:.65,sulky:.2,proud:.45,grand:.3,shy:.55,drive:1.1,slow:.25,bouncy:.75,straight:.5,dash:1.5,wobble:.38,buddy:.6,normal:.5}[W];
+      const W=DATA[b.i].walk||"normal",SP={sleepy:.3,tumble:.5,follow:.55,dot:.5,chill:.4,work:.65,sulky:.2,proud:.45,grand:.3,shy:.55,drive:1.1,slow:.25,bouncy:.75,straight:.5,dash:1.5,wobble:.38,buddy:.6,normal:.5}[W];
       if(W==="buddy"){const pal=bots.filter(o=>o.out&&o!==b).sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y))[0];if(pal&&b.wait<=0)b.tgt={x:pal.x+(pal.x<b.x?70:-70),y:pal.y+4}}
       if(W==="follow"){const pal=bots.find(o=>o.out&&DATA[o.i].walk==="tumble");if(pal&&b.wait<=0)b.tgt={x:pal.x+(pal.x<b.x?60:-60),y:pal.y+6}}
       if(W==="shy"){const nb=bots.filter(o=>o.out&&o!==b).find(o=>Math.hypot(o.x-b.x,o.y-b.y)<220);if(nb){const ax=b.x-nb.x,ay=b.y-nb.y,ad=Math.hypot(ax,ay)||1;b.tgt={x:b.x+ax/ad*260,y:b.y+ay/ad*200};b.wait=0}}
@@ -577,6 +580,7 @@ function tick(){
         else{b.vx=dx/dd*SP;b.vy=dy/dd*SP;if(W==="dash"&&Math.random()<.01){b.tgt=null}}
       }
       if(W==="tumble"&&(b.vx||b.vy)&&Math.random()<.004){b.wait=100;b.vx=0;b.vy=0;b.el.classList.add("fall");setTimeout(()=>b.el.classList.remove("fall"),1700)}
+      if(W==="sleepy"&&(b.vx||b.vy)&&Math.random()<.006){b.wait=180;b.vx=0;b.vy=0;b.el.classList.add("zzz");setTimeout(()=>b.el.classList.remove("zzz"),3000)}
       if(W==="dot"&&(b.vx||b.vy)&&Math.random()<.03){b.wait=22;b.vx=0;b.vy=0}
       b.x+=b.vx;b.y+=b.vy;
       b.x=Math.max(0,Math.min(B.w,b.x));b.y=Math.max(B.top,Math.min(B.h,b.y));
@@ -608,7 +612,7 @@ nextB.addEventListener("click",()=>{
 document.getElementById("bye").addEventListener("click",close);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur)close()});
 const grid=document.getElementById("grid"),allB=document.getElementById("all");
-const WALK={work:"畑と行ったり来たりして、せっせと働く",sulky:"しぶしぶ、うつむいてとぼとぼ歩く",proud:"胸を張って得意げに歩き、ときどき止まってえっへんと伸びる",grand:"ベンティなので、ゆっさゆっさ堂々と歩く",shy:"よそよそしく、ほかのコーヒーから距離をとる",drive:"車みたいに、すーっと遠くの建物まで移動する",slow:"のんびり。すぐ原っぱのまんなかに帰りたがる",bouncy:"スキップしながらはねまわる",straight:"道をきっちりまっすぐ曲がる",dash:"いつもせかせか急いでいる",wobble:"ふらふら、ゆらゆら歩く",buddy:"だれかのとなりを並んで歩く",tumble:"ときどき足がもつれて、ばしゃっところぶ",follow:"ころんだアメリカーノのあとを、そっとついて歩く",dot:"名前の「・」みたいに、ちょこ・ちょこ・止まりながら歩く",chill:"冷蔵庫で一週間待っていたので、ぷるぷるふるえながら木かげを選んで歩く"};
+const WALK={work:"畑と行ったり来たりして、せっせと働く",sulky:"しぶしぶ、うつむいてとぼとぼ歩く",proud:"胸を張って得意げに歩き、ときどき止まってえっへんと伸びる",grand:"ベンティなので、ゆっさゆっさ堂々と歩く",shy:"よそよそしく、ほかのコーヒーから距離をとる",drive:"車みたいに、すーっと遠くの建物まで移動する",slow:"のんびり。すぐ原っぱのまんなかに帰りたがる",bouncy:"スキップしながらはねまわる",straight:"道をきっちりまっすぐ曲がる",dash:"いつもせかせか急いでいる",wobble:"ふらふら、ゆらゆら歩く",buddy:"だれかのとなりを並んで歩く",sleepy:"ねむたくて、歩きながらときどきうとうと寝てしまう",tumble:"ときどき足がもつれて、ばしゃっところぶ",follow:"ころんだアメリカーノのあとを、そっとついて歩く",dot:"名前の「・」みたいに、ちょこ・ちょこ・止まりながら歩く",chill:"冷蔵庫で一週間待っていたので、ぷるぷるふるえながら木かげを選んで歩く"};
 const IMM=["","ただの水分補給","ちょっと落ち着く","ひと息つける","気分が変わる","完全に浸れる"];
 const AX=[];
 const tagsOf=(d,k)=>[].concat(d[k]||[]);
