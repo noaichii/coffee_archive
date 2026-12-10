@@ -148,6 +148,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .kun.w-grand .body{animation:hop 1.1s ease-in-out infinite alternate}
 .kun.w-drive .body{animation:none}
 .kun.w-shy .body{animation-duration:.4s}
+.kun.join::before{content:"なかまになった！";position:absolute;left:50%;top:-30px;transform:translateX(-50%);z-index:2;font-family:"DotGothic16",monospace;font-size:13px;color:#fff;background:var(--red);border:2px solid #15110e;border-radius:8px;padding:0 6px;white-space:nowrap}
 .kun.zzz .body{animation:none!important;transform:rotate(-12deg) translateY(3px);transition:transform .4s}
 .kun.zzz::after{content:"Zzz";position:absolute;left:54px;top:-4px;font-family:"DotGothic16",monospace;font-size:14px;color:#3d6fb6;background:#fff;border:2px solid #15110e;border-radius:8px;padding:0 6px;white-space:nowrap}
 .kun.fall .body{animation:none!important;transform:rotate(85deg) translate(14px,-6px);transition:transform .25s}
@@ -512,6 +513,11 @@ const bots=DATA.map((d,i)=>{
   el.addEventListener("click",()=>{if(dragged)return;talk(b)});
   return b;
 });
+/* アメリカーノの群れ：原っぱで出会うと仲間になり、それからはいっしょに歩く（群れは保存されて、だんだん大きくなる） */
+const isAm=d=>/アメリカーノ/.test(d.name),isA=o=>isAm(DATA[o.i]);
+const FKEY="yasei-americano-flock";let flock=new Set();
+try{flock=new Set(JSON.parse(localStorage.getItem(FKEY)||"[]"))}catch(e){}
+const saveFlock=()=>{try{localStorage.setItem(FKEY,JSON.stringify([...flock]))}catch(e){}};
 /* 見つけたコーヒーだけが外に出て、原っぱを散歩する */
 function release(i,L){const b=bots[i];if(!b||b.out)return;b.out=true;const P=L||HOME;b.x=Math.max(10,Math.min(WW-90,P.x-39+(Math.random()-.5)*80));b.y=Math.max(10,Math.min(WH-120,P.y-70));b.tgt=null;b.wait=30;world.appendChild(b.el)}
 function bounds(){return{w:WW-80,top:20,h:WH-110}}
@@ -563,6 +569,11 @@ function tick(){
       const W=DATA[b.i].walk||"normal",SP={sleepy:.3,tumble:.5,follow:.55,dot:.5,chill:.4,work:.65,sulky:.2,proud:.45,grand:.3,shy:.55,drive:1.1,slow:.25,bouncy:.75,straight:.5,dash:1.5,wobble:.38,buddy:.6,normal:.5}[W];
       if(W==="buddy"){const pal=bots.filter(o=>o.out&&o!==b).sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y))[0];if(pal&&b.wait<=0)b.tgt={x:pal.x+(pal.x<b.x?70:-70),y:pal.y+4}}
       if(W==="follow"){const pal=bots.find(o=>o.out&&DATA[o.i].walk==="tumble");if(pal&&b.wait<=0)b.tgt={x:pal.x+(pal.x<b.x?60:-60),y:pal.y+6}}
+      if(isA(b)){
+        if(!flock.has(b.i)){const m=bots.find(o=>o!==b&&o.out&&isA(o)&&Math.hypot(o.x-b.x,o.y-b.y)<200);if(m){[b,m].forEach(o=>{if(!flock.has(o.i)){flock.add(o.i);o.el.classList.add("join");setTimeout(()=>o.el.classList.remove("join"),2400)}});saveFlock()}}
+        if(flock.has(b.i)){const mem=bots.filter(o=>o.out&&flock.has(o.i)).sort((p,q)=>p.i-q.i),lead=mem[0];if(lead!==b&&b.wait<=0){const r=mem.indexOf(b),ang=r*2.1;b.tgt={x:lead.x+Math.cos(ang)*(46+r*14),y:lead.y+Math.sin(ang)*(30+r*8)}}}
+        else if(!b.tgt&&b.wait<=0&&Math.random()<.4){const o=bots.filter(o=>o!==b&&o.out&&isA(o)).sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y))[0];if(o)b.tgt={x:o.x,y:o.y}}
+      }
       if(W==="shy"){const nb=bots.filter(o=>o.out&&o!==b).find(o=>Math.hypot(o.x-b.x,o.y-b.y)<220);if(nb){const ax=b.x-nb.x,ay=b.y-nb.y,ad=Math.hypot(ax,ay)||1;b.tgt={x:b.x+ax/ad*260,y:b.y+ay/ad*200};b.wait=0}}
       if(b.wait>0){b.wait--;b.vx=0;b.vy=0}
       else{
@@ -575,7 +586,7 @@ function tick(){
           else L=LM[Math.floor(Math.random()*LM.length)];
           b.tgt={x:L.x-39+(Math.random()-.5)*160,y:L.y-60+(Math.random()-.5)*60}}
         const dx=b.tgt.x-b.x,dy=b.tgt.y-b.y,dd=Math.hypot(dx,dy);
-        if(dd<6){b.tgt=null;b.vx=0;b.vy=0;b.wait=W==="sulky"?200+Math.random()*300:W==="work"?20+Math.random()*50:W==="slow"||W==="grand"||W==="chill"?260+Math.random()*360:W==="dash"||W==="drive"?10+Math.random()*40:W==="buddy"||W==="follow"?40:120+Math.random()*200}
+        if(dd<6){b.tgt=null;b.vx=0;b.vy=0;b.wait=W==="sulky"?200+Math.random()*300:W==="work"?20+Math.random()*50:W==="slow"||W==="grand"||W==="chill"?260+Math.random()*360:W==="dash"||W==="drive"?10+Math.random()*40:W==="buddy"||W==="follow"||flock.has(b.i)?40:120+Math.random()*200}
         else if(W==="straight"){if(Math.abs(dx)>3){b.vx=Math.sign(dx)*SP;b.vy=0}else{b.vx=0;b.vy=Math.sign(dy)*SP}}
         else{b.vx=dx/dd*SP;b.vy=dy/dd*SP;if(W==="dash"&&Math.random()<.01){b.tgt=null}}
       }
@@ -642,7 +653,7 @@ function render(keep){
   let list=DATA.map((d,i)=>({d,i})).filter(({d,i})=>!filtering||((openAll||found.has(i))&&match(d)));
   if(sortBy!=="no")list.sort((a,b)=>sortBy==="imm"?b.d.imm-a.d.imm:a.d.imm-b.d.imm);
   grid.innerHTML=list.map(({d,i})=>{const s=openAll||found.has(i);const no=String(i+1).padStart(3,"0");
-    return `<article class="card ${s?"":"no"}"><div class="pic">${pic(d)}</div><span class="no-n dot">No.${no}</span><h3>${s?esc(d.name):"？？？"}</h3>${s?`<dl><dt>鳴き声</dt><dd class="cry">「${esc(d.cry)}」</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>背景</dt><dd>${esc(d.bg)||"—"}</dd><dt>歩き方</dt><dd>${WALK[d.walk]||"ふつう"}</dd><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>飲んだ所</dt><dd>${esc(d.where)}・${esc(d.temp)}</dd><dt>捕獲</dt><dd>${esc(d.date)}・<span class="price">${esc(d.price)}</span></dd></dl>${tagHtml(d)}`:`<dl><dt>生息地</dt><dd>まだ話しかけていない</dd></dl>`}</article>`}).join("");
+    return `<article class="card ${s?"":"no"}"><div class="pic">${pic(d)}</div><span class="no-n dot">No.${no}</span><h3>${s?esc(d.name):"？？？"}</h3>${s?`<dl><dt>鳴き声</dt><dd class="cry">「${esc(d.cry)}」</dd><dt>生態</dt><dd>${esc(d.eco)}</dd><dt>背景</dt><dd>${esc(d.bg)||"—"}</dd><dt>歩き方</dt><dd>${WALK[d.walk]||"ふつう"}${isAm(d)?"。ほかのアメリカーノと出会うと、群れになっていっしょに歩く":""}</dd><dt>生息地</dt><dd>${esc(d.place)}</dd><dt>飲んだ所</dt><dd>${esc(d.where)}・${esc(d.temp)}</dd><dt>捕獲</dt><dd>${esc(d.date)}・<span class="price">${esc(d.price)}</span></dd></dl>${tagHtml(d)}`:`<dl><dt>生息地</dt><dd>まだ話しかけていない</dd></dl>`}</article>`}).join("");
   document.getElementById("empty").hidden=list.length>0;
   if(!keep)buildFilters();
   document.getElementById("count").textContent=`${found.size}/${DATA.length}`;
